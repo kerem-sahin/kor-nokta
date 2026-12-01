@@ -1,25 +1,25 @@
 # kör nokta
 
-polisin görmediği yerde bir gecede birden çok cinayet işlendi. kurbanları ve katilleri saf mantıkla bul.
+polisin görmediği yerde bir cinayet işlendi. polisleri yerleştir, katili saf mantıkla bul.
 
 **oyna:** https://kerem-sahin.github.io/kor-nokta/
 
 ## kurallar
 
-bu gece birden çok cinayet işlendi. bütün kurbanları bul; katiller kurbanlardan çıkar.
+polisin görmediği yerde bir cinayet işlendi. bu gece birkaç polis devriyedeydi ama nerede durduklarını bilmiyoruz.
 
-1. **polis** etrafındaki 8 kareyi görür. kurban orada olamaz, orada duran şüpheli masumdur. polisin görmediği yerler karanlıktır.
-2. **katil** kurbanının hemen yanındadır. her kurbanın yanında karanlıkta tek bir şüpheli durur: katili. her katil tek kişiyi öldürdü.
-3. **gören tanık (ok):** okun çizgisinde, tahtanın sonuna kadar tam bir katil var.
-   **duyan tanık (sayı):** en yakın kurban tam o kadar kare uzakta, daha yakında kurban yok (çapraz adım da 1).
+1. **polis** bulunduğu satır ve sütun boyunca görür; görüşü önüne çıkan ilk kişide durur.
+2. katil dışındaki her şüpheliyi en az bir polis gördü.
+3. katili de kurbanı da hiçbir polis görmedi. katil kurbanın hemen yanındadır (çapraz dahil).
 
-kurbanlar boş karelerdedir; kaç kurban olduğu vakada yazar.
+polisleri yerleştir, katili bul.
 
 ## dosyalar
 
 - `index.html`: oyunun kendisi
-- `cases.js`: deneme vakaları (otomatik üretildi)
-- `tools/generate.js`: vaka üretici. her vakanın tek çözümü olduğunu ve tahmin etmeden, adım adım mantıkla çözülebildiğini kontrol eder; zorluğu çözücünün kaç kez "varsayalım ki" demesi gerektiğiyle ölçer. `node tools/generate.js` ile yeniden üretilir.
+- `cases.js`: vakalar (otomatik üretildi)
+- `solver.js`: çözücü, ipucu ve kontrol motoru (oyun ve üretici birlikte kullanır)
+- `tools/generate.js`: vaka üretici. her vakanın gerçek kurala göre tek çözümü olduğunu ve çözücünün tahmin etmeden bitirebildiğini kontrol eder; zorluğu deneme ve sayım adımlarıyla ölçer. `node tools/generate.js` ile yeniden üretilir.
 - `tools/serve.js`: yerel önizleme sunucusu (`node tools/serve.js`)
 
 deneme sürümü.

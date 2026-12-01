@@ -1,225 +1,117 @@
-// Kör Nokta vaka üreticisi (v4: bir gecede birden çok cinayet)
-// Kurallar:
-//  1) Polis etrafındaki 8 kareyi görür. Kurban orada olamaz, orada duran şüpheli masumdur.
-//  2) Her kurbanın yanında polisin görmediği tam bir şüpheli vardır: katili. Her katil tek kişiyi öldürdü.
-//  3) Ok tanığı: okun çizgisinde tam bir katil var.
-//     Sayı tanığı: en yakın kurban tam o kadar kare uzakta (çapraz adım da 1).
-// Kurbanlar boş karelerdedir. Oyuncu bütün kurbanları bulur; katiller kurbanlardan çıkar.
-// Her vaka: tek çözüm, tahmin gerektirmez (aşağıdaki insan-benzeri çözücü bitirebilmeli).
-// Kullanım: node tools/generate.js [tohum]  ->  cases.js
+// kör nokta vaka üreticisi (gizli polis kuralları; kurallar solver.js başında)
+// Her vaka: kurbanın yanında en az iki şüpheli, gerçek kurala göre tek çözüm (polis yerleri + katil),
+// solver.js çözücüsü tahminsiz bitirebiliyor. Zorluk: varsayım (deneme) ve sayım adımı sayısı.
+// Kullanım: node tools/generate.js [tohum]  ->  cases.js (+ index.html'deki sürüm etiketi)
 const fs = require('fs');
 const path = require('path');
+const KN = require('../solver.js');
+const cheb = KN.cheb;
 
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const cheb=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
-const DIRS=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
-const dirOf=(w,v)=>{const dr=v[0]-w[0],dc=v[1]-w[1];if(!dr&&!dc)return null;if(dr&&dc&&Math.abs(dr)!==Math.abs(dc))return null;return[Math.sign(dr),Math.sign(dc)]};
-const onRay=(w,p)=>{const d=dirOf(w.p,p);return !!d&&d[0]===w.d[0]&&d[1]===w.d[1]};
-const lit=(b,p)=>b.police.some(q=>cheb(p,q)<=1);
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 
-// Tahtanın sabit yapısı: aday kareler ve her adayın tek karanlık komşusu
-function model(b){
-  const N=b.N,occ=new Set([...b.police,...b.sus,...b.wit.map(w=>w.p)].map(p=>p[0]*N+p[1]));
-  const dark=b.sus.map((s,i)=>i).filter(i=>!lit(b,b.sus[i]));
-  const cand=[],owner=[];
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
-    const v=[r,c];
-    if(occ.has(r*N+c)||lit(b,v))continue;
-    const nb=dark.filter(i=>cheb(b.sus[i],v)===1);
-    if(nb.length!==1)continue;
-    cand.push(v);owner.push(nb[0]);
+// hızlı sayım (polisler görüşü kesmez varsayımı): her aday katil için k polisle örtme
+function quickCount(c){
+  const {N,S,V,k}=c;let total=0,found=null;
+  const occ=new Set([...S,V].map(p=>p[0]*N+p[1]));
+  const line=p=>{const o=[];for(const[dr,dc]of D4){let r=p[0]+dr,q=p[1]+dc;while(r>=0&&q>=0&&r<N&&q<N&&!occ.has(r*N+q)){o.push(r*N+q);r+=dr;q+=dc}}return o};
+  const vl=new Set(line(V));
+  for(let K=0;K<S.length;K++){
+    if(cheb(S[K],V)!==1)continue;
+    const forb=new Set([...vl,...line(S[K])]);
+    const cells=[];for(let i=0;i<N*N;i++)if(!occ.has(i)&&!forb.has(i))cells.push(i);
+    const ix=new Map(cells.map((x,i)=>[x,i]));
+    const sets=[];let bad=false;
+    S.forEach((s,i)=>{if(i===K)return;const l=line(s).filter(x=>ix.has(x)).map(x=>ix.get(x));if(!l.length)bad=true;sets.push(l)});
+    if(bad)continue;
+    // geri izleme: ilk örtülmemiş kümeden seç
+    const chosen=[],seenSol=new Set();
+    const rec=()=>{if(total>1)return;
+      const un=sets.find(st=>!st.some(a=>chosen.includes(a)));
+      if(!un){ if(chosen.length===k){const key=K+':'+chosen.slice().sort((x,y)=>x-y).join(',');if(!seenSol.has(key)){seenSol.add(key);total++;found={K,police:chosen.map(a=>cells[a])}}} else if(chosen.length<k) total+=2; return }
+      if(chosen.length>=k)return;
+      for(const a of un){if(chosen.includes(a))continue;chosen.push(a);rec();chosen.pop()}};
+    rec();
+    if(total>1)return{total};
   }
-  return{cand,owner,dark};
+  // geri izleme aynı kümeyi farklı sırayla sayabilir: tekilleştirme kesin kontrolde
+  return{total,found};
 }
 
-// Kısıtlar, aday indeksleri üzerinden
-function constraints(b,M){
-  const C=[];const n=M.cand.length;
-  const banned=new Set();
-  for(const w of b.wit)if(w.t==='sayi'){
-    const ring=[];
-    M.cand.forEach((v,i)=>{const d=cheb(v,w.p);if(d<w.n)banned.add(i);else if(d===w.n)ring.push(i)});
-    C.push({t:'ring',cells:ring,w});
-  }
-  const groups=b.sus.map((s,si)=>M.cand.map((v,i)=>i).filter(i=>M.owner[i]===si));
-  groups.forEach((g,si)=>{if(g.length>1)C.push({t:'amo',cells:g})});
-  for(const w of b.wit)if(w.t==='ok'){
-    const gs=b.sus.map((s,si)=>si).filter(si=>onRay(w,b.sus[si])).map(si=>groups[si]);
-    C.push({t:'one',groups:gs,w});
-  }
-  C.push({t:'count',cells:M.cand.map((v,i)=>i),k:b.K});
-  return{C,banned,n};
-}
+// kesin kontrol: polisler de görüşü keser. Tüm k'lı kombinasyonlar.
+function exact(c){const {N,S,V,k}=c;const occ0=new Set([...S,V].map(p=>p[0]*N+p[1]));
+  const empty=[];for(let i=0;i<N*N;i++)if(!occ0.has(i))empty.push(i);
+  const sols=[];
+  const sees=(occ,from,t)=>{const r0=Math.floor(from/N),c0=from%N,[r1,c1]=t;if(r0!==r1&&c0!==c1)return false;
+    const dr=Math.sign(r1-r0),dc=Math.sign(c1-c0);let r=r0+dr,q=c0+dc;while(r!==r1||q!==c1){if(occ.has(r*N+q))return false;r+=dr;q+=dc}return true};
+  const rec=(st,chs)=>{if(sols.length>1)return;if(chs.length===k){const occ=new Set([...occ0,...chs]);
+      if(chs.some(q=>sees(occ,q,V)))return;
+      const uns=S.map((p,i)=>i).filter(i=>!chs.some(q=>sees(occ,q,S[i])));
+      if(uns.length!==1||cheb(S[uns[0]],V)!==1)return;sols.push({chs:chs.slice(),K:uns[0]});return}
+    for(let i=st;i<=empty.length-(k-chs.length);i++){chs.push(empty[i]);rec(i+1,chs);chs.pop()}};
+  rec(0,[]);return sols}
 
-// st: 0 bilinmiyor, 1 kurban, -1 boş. Döner: false çelişki, yoksa değişti mi
-function propagate(S,st){
-  let changed=true,any=false;
-  const set=(i,val)=>{if(st[i]===val)return true;if(st[i]!==0)return false;st[i]=val;changed=true;any=true;return true};
-  while(changed){
-    changed=false;
-    for(const c of S.C){
-      if(c.t==='ring'){
-        if(c.cells.some(i=>st[i]===1))continue;
-        const u=c.cells.filter(i=>st[i]===0);
-        if(!u.length)return false;
-        if(u.length===1&&!set(u[0],1))return false;
-      }else if(c.t==='amo'){
-        const v=c.cells.filter(i=>st[i]===1);
-        if(v.length>1)return false;
-        if(v.length===1)for(const i of c.cells)if(i!==v[0]&&!set(i,-1))return false;
-      }else if(c.t==='one'){
-        const tr=c.groups.filter(g=>g.some(i=>st[i]===1));
-        if(tr.length>1)return false;
-        if(tr.length===1){for(const g of c.groups)if(g!==tr[0])for(const i of g)if(!set(i,-1))return false;continue}
-        const open=c.groups.filter(g=>g.some(i=>st[i]===0));
-        if(!open.length)return false;
-        if(open.length===1){const u=open[0].filter(i=>st[i]===0);if(u.length===1&&!set(u[0],1))return false}
-      }else if(c.t==='count'){
-        const v=c.cells.filter(i=>st[i]===1).length,u=c.cells.filter(i=>st[i]===0);
-        if(v>c.k||v+u.length<c.k)return false;
-        if(v===c.k)for(const i of u)if(!set(i,-1))return false;
-        if(v+u.length===c.k)for(const i of u)if(!set(i,1))return false;
-      }
-    }
-  }
-  return true;
-}
-
-// Çözüm sayısı (en fazla lim)
-function countSolutions(S,st,lim=2){
-  st=st.slice();
-  if(!propagate(S,st))return 0;
-  const i=st.indexOf(0);
-  if(i<0)return 1;
-  let a=0;
-  for(const val of [1,-1]){const s2=st.slice();s2[i]=val;a+=countSolutions(S,s2,lim-a);if(a>=lim)break}
-  return a;
-}
-
-// İnsan-benzeri çözücü: düz çıkarım, takılınca tek adımlık "varsayalım ki" denemesi
-function grade(S){
-  const st=new Array(S.n).fill(0);for(const i of S.banned)st[i]=-1;
-  let rounds=0,trials=0,deepTrials=0;
-  if(!propagate(S,st))return null;
-  while(st.includes(0)){
-    rounds++;
-    let progress=false;
-    for(let i=0;i<S.n&&!progress;i++){
-      if(st[i])continue;
-      for(const val of [1,-1]){
-        const s2=st.slice();s2[i]=val;
-        if(!propagate(S,s2)){st[i]=-val;propagate(S,st);trials++;progress=true;break}
-      }
-    }
-    if(!progress)return null; // tahmin gerektiriyor
-  }
-  return{rounds,trials};
-}
-
-function shuffle(rng,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-
-function tryCase(rng,spec){
-  const {N,P,S:NS,K}=spec;
-  const cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)cells.push([r,c]);
-  shuffle(rng,cells);
-  const police=cells.slice(0,P),sus=cells.slice(P,P+NS);
-  const b={N,K,police,sus,wit:[]};
-  // polis birbirini görmesin, ışıklar çok çakışmasın
-  if(police.some((p,i)=>police.some((q,j)=>j>i&&cheb(p,q)<=2)))return null;
-  let M=model(b);
-  // gizli çözüm: K kurban, farklı katiller
-  const idx=shuffle(rng,M.cand.map((v,i)=>i));
-  const vict=[],used=new Set();
-  for(const i of idx){if(vict.length===K)break;if(used.has(M.owner[i]))continue;
-    if(spec.spread&&vict.some(j=>cheb(M.cand[j],M.cand[i])<spec.spread))continue;
-    vict.push(i);used.add(M.owner[i])}
-  if(vict.length<K)return null;
-  const V=vict.map(i=>M.cand[i]),killers=vict.map(i=>M.owner[i]);
-  // kurbanlar kenara yığılmasın
-  const edge=V.filter(v=>v[0]===0||v[1]===0||v[0]===N-1||v[1]===N-1).length;
-  if(edge>Math.floor(K/2))return null;
-  // tanık eklerken modelin adayları değişir (tanık karesi dolu); kurban kareleri ve komşuluk sabit kalır
-  const occ=new Set([...police,...sus,...V].map(p=>p[0]*N+p[1]));
-  const free=shuffle(rng,cells.filter(p=>!occ.has(p[0]*N+p[1])&&!V.some(v=>cheb(v,p)===0)));
-  const proposals=[];
-  for(const p of free){
-    const dn=Math.min(...V.map(v=>cheb(v,p)));
-    if(dn>=2&&dn<=spec.maxNum)proposals.push({t:'sayi',p,n:dn});
-    for(const d of DIRS){
-      const w={t:'ok',p,d};
-      const onR=sus.map((s,si)=>si).filter(si=>onRay(w,sus[si])&&!lit(b,sus[si]));
-      const kOn=onR.filter(si=>killers.includes(si)).length;
-      if(kOn===1&&onR.length>=2&&cheb(p,sus[onR[0]])>=1)proposals.push(w);
-    }
-  }
-  shuffle(rng,proposals);
-  const wit=[];
-  const solCount=ws=>{const bb={...b,wit:ws};const MM=model(bb);
-    // tanık kareleri kurban karesine denk gelmemeli (free zaten engelliyor)
-    const SS=constraints(bb,MM);const st=new Array(SS.n).fill(0);for(const i of SS.banned)st[i]=-1;
-    return countSolutions(SS,st,2)};
-  // açgözlü: çözüm sayısını en çok düşüren tanıkları ekle, tek çözüme inene kadar
-  let cur=Infinity;
-  for(let step=0;step<spec.maxWit;step++){
-    let best=null,bestN=Infinity;
-    for(const w of proposals.slice(0,60)){
-      if(wit.some(x=>cheb(x.p,w.p)===0))continue;
-      if(w.t==='ok'&&wit.filter(x=>x.t==='ok').length>=spec.maxOk)continue;
-      if(w.t==='sayi'&&wit.filter(x=>x.t==='sayi').length>=spec.maxNumW)continue;
-      const n=solCount(wit.concat([w]));
-      if(n>=1&&n<bestN){bestN=n;best=w}
-    }
-    if(!best)return null;
-    wit.push(best);cur=bestN;
-    shuffle(rng,proposals);
-    if(cur===1)break;
-  }
-  if(cur!==1)return null;
-  // gereksiz tanıkları at
-  for(let i=wit.length-1;i>=0;i--){const t=wit.slice(0,i).concat(wit.slice(i+1));if(solCount(t)===1)wit.splice(i,1)}
-  b.wit=wit;
-  const M2=model(b),S2=constraints(b,M2);
-  const g=grade(S2);
-  if(!g)return null;
-  if(!wit.some(w=>w.t==='ok')||!wit.some(w=>w.t==='sayi'))return null;
-  const victims=V,killerIdx=killers;
-  return{N,K,police,sus,wit,victims,killers:killerIdx,g,cand:M2.cand.length-S2.banned.size};
+function tryCase(R,spec){
+  const {N,k,S:ns}=spec;
+  const cells=[];for(let r=0;r<N;r++)for(let q=0;q<N;q++)cells.push([r,q]);
+  for(let i=cells.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
+  const V=cells[0],S=cells.slice(1,1+ns);
+  // kurban kenarda olmasın (köşe/kenar kolaylaştırıyor), yanında en az 2 şüpheli olsun
+  if(spec.inner&&(V[0]===0||V[1]===0||V[0]===N-1||V[1]===N-1))return null;
+  const adj=S.filter(s=>cheb(s,V)===1).length;
+  if(adj<(spec.adj||2))return null;
+  const c={N,k,S,V};
+  const q=quickCount(c);if(q.total!==1)return null;
+  const ex=exact(c);if(ex.length!==1)return null;
+  c.police=ex[0].chs.map(x=>[Math.floor(x/N),x%N]);c.killer=ex[0].K;
+  const g=KN.grade(c);if(!g.ok)return null;
+  return{c,g};
 }
 
 const SPECS=[
-  {title:'ilk gece',   N:6,P:2,S:5, K:2,maxNum:3,maxWit:4,maxOk:2,maxNumW:2,spread:2, want:[0,0]},
-  {title:'ara sokak',  N:7,P:2,S:7, K:2,maxNum:3,maxWit:5,maxOk:2,maxNumW:3,spread:2, want:[1,1]},
-  {title:'kalabalık',  N:7,P:3,S:8, K:3,maxNum:3,maxWit:5,maxOk:3,maxNumW:3,spread:2, want:[1,2]},
-  {title:'iki yaka',   N:8,P:3,S:10,K:3,maxNum:4,maxWit:6,maxOk:3,maxNumW:3,spread:2, want:[2,3]},
-  {title:'çarşı',      N:8,P:3,S:11,K:4,maxNum:4,maxWit:7,maxOk:3,maxNumW:4,spread:2, want:[3,4]},
-  {title:'son sefer',  N:9,P:4,S:13,K:4,maxNum:4,maxWit:7,maxOk:4,maxNumW:4,spread:2, want:[4,9]},
+  // giriş: kuralları öğreten küçük vakalar
+  {title:'ilk nöbet',     N:5,k:1,S:3, want:{tMax:0,stepsMin:2}, intro:1},
+  {title:'kör köşe',      N:5,k:1,S:4, want:{tMax:0,stepsMin:3}, intro:2},
+  {title:'iki devriye',   N:6,k:2,S:5, want:{tMax:0,stepsMin:4}, intro:3},
+  // asıl vakalar
+  {title:'ara sokak',     N:6,k:2,S:6, want:{tMax:0,stepsMin:4}},
+  {title:'gece otobüsü',  N:6,k:2,S:7, want:{tMax:0,sayimMin:1}},
+  {title:'kalabalık',     N:7,k:3,S:8, want:{tMax:0,stepsMin:6}},
+  {title:'pazar yeri',    N:7,k:3,S:9, want:{tMax:0,sayimMin:1,stepsMin:6}, inner:true},
+  {title:'arka bahçe',    N:7,k:3,S:9, want:{tMin:1,tMax:1}},
+  {title:'liman',         N:7,k:3,S:10,want:{tMax:1,sayimMin:1,stepsMin:7}, inner:true},
+  {title:'çarşı içi',     N:8,k:3,S:11,want:{tMax:1,stepsMin:7}, inner:true},
+  {title:'kör nokta',     N:8,k:4,S:12,want:{tMin:1,tMax:2,stepsMin:8}, inner:true},
+  {title:'son tren',      N:8,k:4,S:13,want:{tMin:1,tMax:2,sayimMin:1,stepsMin:9}, inner:true},
+  {title:'sis',           N:8,k:4,S:13,want:{tMin:2,tMax:3,stepsMin:9}, inner:true},
+  {title:'büyük çarşı',   N:9,k:4,S:15,want:{tMin:1,tMax:3,stepsMin:10}, inner:true},
+  {title:'son sefer',     N:9,k:4,S:16,want:{tMin:2,tMax:5,stepsMin:12}, inner:true},
 ];
+const fits=(g,w)=>g.trials<=(w.tMax??99)&&g.trials>=(w.tMin??0)&&g.steps>=(w.stepsMin??0)&&g.sayim>=(w.sayimMin??0);
 
 if(require.main===module){
-  const seed=+(process.argv[2]||20261125);
-  const rng=mulberry32(seed);
-  const cases=SPECS.map((spec,i)=>{
-    let best=null,found=0;
-    for(let t=0;t<200000&&found<30;t++){
-      const c=tryCase(rng,spec);
-      if(!c)continue;
-      if(c.g.trials<spec.want[0]||c.g.trials>spec.want[1])continue;
-      found++;
-      const score=c.g.trials*3+c.g.rounds+c.cand*0.05-c.wit.length*0.5;
-      if(!best||score>best.score)best={...c,score};
+  const seed=+(process.argv[2]||20261201);
+  const only=process.argv[3]?process.argv[3].split(',').map(Number):null;
+  const R=mulberry32(seed);
+  const prev=(()=>{try{const w={};new Function('window',fs.readFileSync(path.join(__dirname,'..','cases.js'),'utf8'))(w);return w.KN_CASES||[]}catch(e){return[]}})();
+  const out=SPECS.map((spec,i)=>{
+    if(only&&!only.includes(i+1)&&prev[i]&&prev[i].police)return prev[i];
+    let best=null;const t0=Date.now();
+    while(Date.now()-t0<(spec.N>=9?240000:90000)){
+      const r=tryCase(R,spec);if(!r||!fits(r.g,spec.want))continue;
+      const score=r.g.steps+r.g.sayim*2+r.g.trials;
+      if(!best||score>best.score)best={...r,score};
+      if(Date.now()-t0>(spec.N>=9?60000:20000)&&best)break;
     }
-    if(!best)throw new Error('üretilemedi: '+spec.title);
-    delete best.score;
-    return{no:i+1,title:spec.title,...best};
-  });
-  const out='// Otomatik üretildi: node tools/generate.js\nwindow.KN_CASES = '+JSON.stringify(cases.map(({g,cand,...c})=>c))+';\n';
-  if(!process.env.DRY){
-    fs.writeFileSync(path.join(__dirname,'..','cases.js'),out);
-    // tarayıcı eski cases.js'i önbellekten almasın: index.html'deki sürüm etiketini içeriğe göre güncelle
-    const v=require('crypto').createHash('sha1').update(out).digest('hex').slice(0,8);
-    const ip=path.join(__dirname,'..','index.html');
-    fs.writeFileSync(ip,fs.readFileSync(ip,'utf8').replace(/cases\.js\?v=[0-9a-z]+/,'cases.js?v='+v));
-  }
-  cases.forEach(c=>console.log(`#${c.no} ${c.title}: ${c.N}x${c.N} K=${c.K} şüpheli=${c.sus.length} aday=${c.cand} tanık=${c.wit.map(w=>w.t==='ok'?'ok':'sayı'+w.n).join(' ')} | tur=${c.g.rounds} varsayım=${c.g.trials}`));
+    if(!best){console.log(`#${i+1} ${spec.title}: üretilemedi, atlandı`);return null}
+    const c=best.c,g=best.g;
+    console.log(`#${i+1} ${spec.title}: ${c.N}x${c.N} polis=${c.k} şüpheli=${c.S.length} | adım=${g.steps} sayım=${g.sayim} varsayım=${g.trials}`);
+    return{no:i+1,title:spec.title,N:c.N,k:c.k,S:c.S,V:c.V,police:c.police,killer:c.killer,intro:spec.intro||0,steps:g.steps,trials:g.trials};
+  }).filter(Boolean).map((c,i)=>({...c,no:i+1}));
+  const txt='// Otomatik üretildi: node tools/generate.js\nwindow.KN_CASES = '+JSON.stringify(out)+';\n';
+  fs.writeFileSync(path.join(__dirname,'..','cases.js'),txt);
+  const v=require('crypto').createHash('sha1').update(txt).digest('hex').slice(0,8);
+  const ip=path.join(__dirname,'..','index.html');
+  try{fs.writeFileSync(ip,fs.readFileSync(ip,'utf8').replace(/cases\.js\?v=[0-9a-z]+/,'cases.js?v='+v))}catch(e){}
 }
-module.exports={model,constraints,propagate,countSolutions,grade,cheb,dirOf,onRay,lit};
+module.exports={exact,quickCount};

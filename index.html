@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>kör nokta</title>
-<meta name="description" content="polisin görmediği yerde bu gece birden çok cinayet işlendi. kurbanları ve katilleri saf mantıkla bul.">
+<meta name="description" content="polisin görmediği yerde bir cinayet işlendi. polisleri yerleştir, katili yalnızca mantıkla bul.">
 <meta property="og:title" content="kör nokta">
-<meta property="og:description" content="polisin görmediği yerde bu gece birden çok cinayet işlendi. kurbanları ve katilleri saf mantıkla bul.">
+<meta property="og:description" content="polisin görmediği yerde bir cinayet işlendi. polisleri yerleştir, katili yalnızca mantıkla bul.">
 <meta name="theme-color" content="#eceee9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-/* tasarım: dedektif defteri. polisin göremediği yerler kalemle taranmış, tanığın bakışı kırmızı ip, kapanan dosyaya kırmızı damga. */
+/* tasarım: dedektif defteri. polisin görüş çizgileri kâğıt üstünde, kapanan dosyaya kırmızı damga. */
 :root{
   --paper:#eceee9; --paper-2:#e3e6e0; --ink:#17191c; --ink-2:#3b4046; --pencil:#8a9096; --line:#c7ccc4;
   --hatch:rgba(23,25,28,.26); --red:#cf3a2b; --red-soft:rgba(207,58,43,.12); --veil:rgba(236,238,233,.86);
@@ -60,6 +60,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .row .n{font:700 22px/1 var(--sans);letter-spacing:-.02em;color:var(--pencil)}
 .row.done .n{color:var(--red)}
 .row .t{font-weight:600;font-size:15px}
+.row .tagi{font-style:normal;font-size:11.5px;font-weight:600;color:var(--red);margin-left:6px}
 .row .s{display:block;font-size:12.5px;color:var(--pencil);margin-top:1px}
 .row .r{font-size:12.5px;color:var(--pencil);text-align:right}
 .row.done .r{color:var(--ink-2)}
@@ -78,8 +79,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
 .stage{position:relative}
 #board{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
-#board .hatch{transition:opacity .55s ease}
-#board .hatch.clear{opacity:0}
 #board .pc{transition:opacity .5s ease}
 .pre #board .pc{opacity:0}
 .cover{position:absolute;inset:0;display:grid;place-items:center}
@@ -99,6 +98,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .coach{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:var(--paper-2);display:flex;flex-direction:column;gap:10px}
 .coach .step{font-size:13px;font-weight:600;color:var(--red)}
 .coach p{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
+.coach p.bad{color:var(--red)}
 .coach .row2{display:flex;gap:8px;justify-content:space-between;align-items:center}
 .coach .skip{font-size:13px;color:var(--pencil);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
 .legend{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;font-size:12.5px;color:var(--ink-2)}
@@ -176,15 +176,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   <section id="vHome" hidden>
     <div class="hero">
       <div>
-        <h1>polisin görmediği yerde bu gece <em>birden çok</em> cinayet işlendi.</h1>
-        <p>her kurbanın yanında karanlıkta tek bir şüpheli var: katili. tanıkların ipuçlarını birleştir, bütün kurbanları bul.</p>
+        <h1>polisin görmediği yerde bir <em>cinayet</em> işlendi.</h1>
+        <p>bu gece birkaç polis devriyedeydi ama nerede durduklarını bilmiyoruz. katil dışındaki herkesi bir polis gördü. polisleri yerleştir, katili bul.</p>
       </div>
       <div id="heroArt"></div>
     </div>
     <div class="cta"><button class="btn ink" type="button" id="ctaStart">ilk vakayı aç</button><button class="btn" type="button" id="ctaHow">nasıl oynanır</button></div>
     <div class="label">dosyalar</div>
     <ul class="list" id="caseList"></ul>
-    <p class="foot">deneme sürümü. her vakanın tek bir çözümü var ve tahmin etmeden, yalnızca mantıkla çözülür.</p>
+    <p class="foot">her vakanın tek bir çözümü var ve tahmin etmeden, yalnızca mantıkla çözülür.</p>
   </section>
 
   <section id="vHow" class="how" hidden></section>
@@ -202,7 +202,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <div class="status" id="status" aria-live="polite"><span class="dot"></span><span id="statusTxt"></span></div>
     <div class="tools">
       <button class="btn ink grow" type="button" id="accuseBtn" disabled>kontrol et</button>
-      <button class="tbtn" type="button" id="hintBtn" aria-label="ipucu"><svg class="ico"><use href="#i-bulb"/></svg><span class="c num" id="hintC">3</span></button>
+      <button class="tbtn" type="button" id="hintBtn" aria-label="ipucu"><svg class="ico"><use href="#i-bulb"/></svg><span class="c num" id="hintC">0</span></button>
       <button class="tbtn" type="button" id="undoBtn" aria-label="geri al"><svg class="ico"><use href="#i-undo"/></svg></button>
       <button class="tbtn" type="button" id="clearBtn" aria-label="temizle"><svg class="ico"><use href="#i-erase"/></svg></button>
     </div>
@@ -213,87 +213,72 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 <div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="cases.js?v=f15ea0e5"></script>
+<script src="solver.js?v=3"></script>
+<script src="cases.js?v=c6204935"></script>
 <script>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
 const CASES=window.KN_CASES||[];
-const L='ABCDEFGHIJKLMNOP';
+const KN=window.KN;
+const L=KN.L;
 const SITE=/^https?:/.test(location.protocol)?location.origin+location.pathname:'kerem-sahin.github.io/kor-nokta/';
-const cheb=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
 const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const U=100;
+// motor metinleri büyük harfle başlıyor; site üslubuna çevir
+const lc=t=>String(t||'').replace(/(^|[.!?] )([A-ZÇĞİÖŞÜ])(?=[a-zçğıöşü])/g,(m,a,b)=>a+b.toLocaleLowerCase('tr'));
+const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1];
 
 /* ---------- kayıt ---------- */
-function load(){try{return JSON.parse(localStorage.getItem('kn_v4')||'{}')}catch(e){return{}}}
-function save(){try{localStorage.setItem('kn_v4',JSON.stringify(store))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem('kn_v5')||'{}')||{}}catch(e){return{}}}
+function save(){try{localStorage.setItem('kn_v5',JSON.stringify(store))}catch(e){}}
 const store=load();
+if(!store.seen)store.seen={};
 
 /* ---------- çizim parçaları (100 birimlik kare) ---------- */
-function star(cx,cy,r){let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}return p+'Z'}
 const P={
-  police:(x,y)=>`<path d="${star(x,y,27)}" style="fill:var(--ink)"/>`,
-  sus:(x,y,l,inn)=>`<g${inn?' opacity=".38"':''}><circle cx="${x}" cy="${y}" r="27" style="fill:var(--paper);stroke:var(--ink);stroke-width:3.5"/><text x="${x}" y="${y+12}" text-anchor="middle" style="font:700 32px var(--sans);fill:var(--ink)">${l}</text>${inn?`<path d="M${x-30} ${y+18} L${x+30} ${y-18}" style="stroke:var(--ink);stroke-width:3.5;stroke-linecap:round"/>`:''}</g>`,
-  witOk:(x,y,d)=>{const a=Math.atan2(d[0],d[1])*180/Math.PI;return `<g><rect x="${x-28}" y="${y-28}" width="56" height="56" rx="10" style="fill:var(--paper);stroke:var(--ink);stroke-width:3"/><g transform="rotate(${a} ${x} ${y})"><path d="M${x-15} ${y} H${x+15} M${x+5} ${y-10} L${x+16} ${y} L${x+5} ${y+10}" style="fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></g></g>`},
-  witNum:(x,y,n)=>`<g><rect x="${x-28}" y="${y-28}" width="56" height="56" rx="10" style="fill:var(--paper);stroke:var(--ink);stroke-width:3;stroke-dasharray:7 5"/><text x="${x}" y="${y+13}" text-anchor="middle" style="font:600 34px var(--sans);fill:var(--ink)">${n}</text></g>`,
-  x:(x,y,a)=>`<path class="${a?'draw':''}" style="--len:60;stroke:var(--pencil);stroke-width:5;stroke-linecap:round;fill:none" d="M${x-14} ${y-15} Q${x} ${y-1} ${x+15} ${y+14} M${x+14} ${y-14} Q${x-1} ${y+1} ${x-15} ${y+15}"/>`,
-  victim:(x,y,a)=>`<g><circle cx="${x}" cy="${y}" r="22" style="fill:var(--red)"/><circle class="${a?'draw':''}" cx="${x}" cy="${y}" r="33" style="--len:210;fill:none;stroke:var(--red);stroke-width:2.5"/></g>`,
-  ring:(x,y,a)=>`<circle class="${a?'draw':''}" cx="${x}" cy="${y}" r="40" style="--len:260;fill:none;stroke:var(--red);stroke-width:4" transform="rotate(-90 ${x} ${y})"/>`,
+  police:(x,y)=>`<rect x="${x-26}" y="${y-26}" width="52" height="52" rx="7" style="fill:var(--ink)"/>`,
+  sus:(x,y,l,st)=>{
+    const k=st==='k',inn=st==='i';
+    return `<g${inn?' opacity=".38"':''}><path d="M${x} ${y-30} L${x+30} ${y+24} L${x-30} ${y+24}Z" style="fill:${k?'var(--red)':'var(--paper)'};stroke:${k?'var(--red)':'var(--ink)'};stroke-width:4;stroke-linejoin:round"/><text x="${x}" y="${y+16}" text-anchor="middle" style="font:700 27px var(--sans);fill:${k?'var(--paper)':'var(--ink)'}">${l}</text>${inn?`<path d="M${x-32} ${y+22} L${x+32} ${y-22}" style="stroke:var(--ink);stroke-width:3.5;stroke-linecap:round"/>`:''}</g>`},
+  x:(x,y)=>`<path style="stroke:var(--pencil);stroke-width:5;stroke-linecap:round;fill:none" d="M${x-14} ${y-15} Q${x} ${y-1} ${x+15} ${y+14} M${x+14} ${y-14} Q${x-1} ${y+1} ${x-15} ${y+15}"/>`,
+  victim:(x,y)=>`<circle cx="${x}" cy="${y}" r="24" style="fill:var(--red)"/>`,
+  sight:(x,y)=>`<line x1="${x-34}" y1="${y}" x2="${x+34}" y2="${y}" style="stroke:var(--ink-2);stroke-width:8;stroke-linecap:round;opacity:.5"/>`,
 };
 
-function boardSVG(c,opt){
-  // opt: {marks, smarks, innocent, hl, done, pre, mini}
-  const N=c.N,S=N*U,o=opt||{};
-  const lit=p=>c.police.some(q=>cheb(p,q)<=1);
-  const at=(arr,r,cc)=>arr.findIndex(p=>p[0]===r&&p[1]===cc);
-  const pid=`h${o.mini?'m'+o.mini:''}`;
-  let h=`<defs><pattern id="${pid}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" style="stroke:var(--hatch);stroke-width:${o.mini?3.4:2.6}"/></pattern></defs>`;
-  h+=`<rect x="0" y="0" width="${S}" height="${S}" style="fill:var(--paper)"/>`;
-  // tarama (karanlık), aydınlık karelerin taraması açılınca silinir
-  for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){
-    const isLit=lit([r,cc]);
-    const delay=isLit?Math.min(...c.police.map(q=>cheb([r,cc],q)))*90:0;
-    h+=`<rect class="hatch${isLit&&!o.pre?' clear':''}" x="${cc*U}" y="${r*U}" width="${U}" height="${U}" fill="url(#${pid})" style="transition-delay:${delay}ms" data-lit="${isLit?1:0}"/>`;
-  }
-  // ızgara
-  let g='';for(let i=1;i<N;i++){g+=`M${i*U} 0V${S}M0 ${i*U}H${S}`}
-  h+=`<path d="${g}" style="stroke:var(--line);stroke-width:1.5;fill:none"/>`;
-  // kırmızı ip / halka
-  if(o.hl){
-    const w=o.hl,x=w.p[1]*U+50,y=w.p[0]*U+50;
-    if(w.t==='ok'){
-      let r=w.p[0],cc=w.p[1];while(r+w.d[0]>=0&&r+w.d[0]<N&&cc+w.d[1]>=0&&cc+w.d[1]<N){r+=w.d[0];cc+=w.d[1]}
-      const ex=cc*U+50+w.d[1]*50,ey=r*U+50+w.d[0]*50,len=Math.hypot(ex-x,ey-y);
-      h+=`<line class="${o.animHl?'draw':''}" x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" style="--len:${len.toFixed(0)};stroke:var(--red);stroke-width:4;stroke-linecap:round"/>`;
-      // katil bunlardan biri: çizgideki, polisin görmediği bütün şüpheliler
-      c.sus.forEach(sp=>{const dr=sp[0]-w.p[0],dc=sp[1]-w.p[1];if(lit(sp)||(dr&&dc&&Math.abs(dr)!==Math.abs(dc))||Math.sign(dr)!==w.d[0]||Math.sign(dc)!==w.d[1])return;h+=`<circle cx="${sp[1]*U+50}" cy="${sp[0]*U+50}" r="40" style="fill:var(--red-soft);stroke:var(--red);stroke-width:3;stroke-dasharray:9 6"/>`});
-    }else{
-      const n=w.n,x0=Math.max(0,(w.p[1]-n)*U),y0=Math.max(0,(w.p[0]-n)*U),x1=Math.min(S,(w.p[1]+n+1)*U),y1=Math.min(S,(w.p[0]+n+1)*U);
-      const ix0=(w.p[1]-n+1)*U,iy0=(w.p[0]-n+1)*U,ix1=(w.p[1]+n)*U,iy1=(w.p[0]+n)*U;
-      h+=`<path d="M${x0} ${y0}H${x1}V${y1}H${x0}Z M${Math.max(0,ix0)} ${Math.max(0,iy0)}V${Math.min(S,iy1)}H${Math.min(S,ix1)}V${Math.max(0,iy0)}Z" style="fill:var(--red-soft);fill-rule:evenodd;stroke:var(--red);stroke-width:3;stroke-dasharray:10 7"/>`;
-    }
-  }
-  // eğitimde gösterilen kareler
-  if(o.focus)o.focus.forEach(([r,cc])=>{h+=`<rect x="${cc*U+5}" y="${r*U+5}" width="${U-10}" height="${U-10}" rx="12" style="fill:var(--red-soft);stroke:var(--red);stroke-width:3.5;stroke-dasharray:9 6"/>`});
-  // taşlar
+// o: {police:Set<key>, cross:Set<key>, pick, inn:Set<i>, focus:[key], flash:[key], done, pre, mini}
+function boardSVG(c,o){
+  o=o||{};
+  const N=c.N,S=N*U,pol=o.police?[...o.police]:[];
+  const sIdx=new Map(c.S.map((p,i)=>[p[0]*N+p[1],i]));
+  const vKey=c.V[0]*N+c.V[1];
+  let h=`<rect x="0" y="0" width="${S}" height="${S}" style="fill:var(--paper)"/>`;
+  let g='';for(let i=1;i<N;i++)g+=`M${i*U} 0V${S}M0 ${i*U}H${S}`;
+  h+=`<path d="${g}" style="stroke:var(--line);stroke-width:${o.mini?2.5:1.5};fill:none"/>`;
+  // görüş çizgileri: polisten ilk kişiye kadar
+  if(pol.length)KN.sightOf(c,pol).forEach(p=>{
+    const x1=(p.k%N)*U+50,y1=Math.floor(p.k/N)*U+50;
+    p.rays.forEach(s=>{
+      const ex=s.end[1]*U+50,ey=s.end[0]*U+50,dx=Math.sign(ex-x1),dy=Math.sign(ey-y1);
+      const x2=s.hit?ex-dx*30:ex-dx*50,y2=s.hit?ey-dy*30:ey-dy*50;
+      if(Math.abs(x2-x1)+Math.abs(y2-y1)>20)h+=`<line x1="${x1+dx*30}" y1="${y1+dy*30}" x2="${x2}" y2="${y2}" style="stroke:var(--ink-2);stroke-width:7;stroke-linecap:round;opacity:.5"/>`;
+    });
+  });
+  const boxes=[...(o.focus||[]),...(o.flash||[])];
+  boxes.forEach(k=>{const r=Math.floor(k/N),cc=k%N;h+=`<rect x="${cc*U+5}" y="${r*U+5}" width="${U-10}" height="${U-10}" rx="12" style="fill:var(--red-soft);stroke:var(--red);stroke-width:${o.mini?4:3.5};stroke-dasharray:9 6"/>`});
   let pc='';
   for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){
-    const x=cc*U+50,y=r*U+50;
-    if(at(c.police,r,cc)>=0){pc+=P.police(x,y);continue}
-    const si=at(c.sus,r,cc);
-    if(si>=0){const sm=o.smarks&&o.smarks[si],killer=o.done&&c.killers&&c.killers.includes(si);pc+=P.sus(x,y,L[si],(o.innocent&&o.innocent.has(si))||(o.autoInn&&lit([r,cc]))||(!o.done&&sm==='i'));if(killer||(!o.done&&sm==='k'))pc+=P.ring(x,y,o.animS===si);continue}
-    const wi=c.wit.findIndex(w=>w.p[0]===r&&w.p[1]===cc);
-    if(wi>=0){const w=c.wit[wi];pc+=w.t==='ok'?P.witOk(x,y,w.d):P.witNum(x,y,w.n);continue}
-    const m=o.marks&&o.marks[r*N+cc];
-    if(m==='x')pc+=P.x(x,y,o.anim===r*N+cc);
-    if(m==='v')pc+=P.victim(x,y,o.anim===r*N+cc);
+    const k=r*N+cc,x=cc*U+50,y=r*U+50;
+    if(k===vKey){pc+=P.victim(x,y);continue}
+    if(sIdx.has(k)){const i=sIdx.get(k);pc+=P.sus(x,y,L[i],o.pick===i?'k':(o.inn&&o.inn.has(i)?'i':''));continue}
+    if(o.police&&o.police.has(k)){pc+=P.police(x,y);continue}
+    if(o.cross&&o.cross.has(k))pc+=P.x(x,y);
   }
   h+=`<g class="pc">${pc}</g>`;
   h+=`<rect x="1.5" y="1.5" width="${S-3}" height="${S-3}" rx="6" style="fill:none;stroke:var(--ink);stroke-width:3"/>`;
   if(o.done){
-    const vr=c.victims?c.victims.reduce((a,v)=>a+v[0],0)/c.victims.length:N/2,sy=vr<N/2?S*.74:S*.26;
+    const sy=c.V[0]<N/2?S*.74:S*.26;
     h+=`<g class="stamp"><g transform="translate(${S/2} ${sy})"><rect x="-${S*.36}" y="-${S*.085}" width="${S*.72}" height="${S*.17}" rx="10" style="fill:var(--paper);fill-opacity:.82;stroke:var(--red);stroke-width:5"/><rect x="-${S*.36-9}" y="-${S*.085-9}" width="${S*.72-18}" height="${S*.17-18}" rx="5" style="fill:none;stroke:var(--red);stroke-width:2"/><text y="${S*.032}" text-anchor="middle" style="font:700 ${S*.07}px var(--sans);letter-spacing:.12em;fill:var(--red)">DOSYA KAPANDI</text></g></g>`;
   }
   return `<svg viewBox="-2 -2 ${S+4} ${S+4}" xmlns="http://www.w3.org/2000/svg">${h}</svg>`;
@@ -305,7 +290,7 @@ let curHash='';
 function nav(h){curHash=h;const before=location.hash;try{location.hash=h}catch(e){}if(location.hash===before)route()}
 function route(){
   const h=location.hash?location.hash.slice(1):curHash;
-  stopTimer();closeSheet();
+  stopTimer();closeSheet();clearTimeout(flashT);
   ['vHome','vHow','vCase'].forEach(id=>$('#'+id).hidden=true);
   $('#navCases').setAttribute('aria-current',String(h===''));
   $('#navHow').setAttribute('aria-current',String(h==='nasil'));
@@ -328,249 +313,208 @@ function renderHome(){
   if(c)$('#heroArt').innerHTML=boardSVG(c,{mini:1});
   $('#caseList').innerHTML=CASES.map((c,i)=>{
     const st=store[c.no],done=st&&st.done;
-    const kind=`${c.K} kurban · ${c.sus.length} şüpheli`;
-    return `<li><button class="row${done?' done':''}" type="button" data-i="${i}"><span class="n">${pad(c.no)}</span><span><span class="t">${c.title}</span><span class="s">${c.N}×${c.N} · ${kind}</span></span><span class="r num">${done?`${fmt(st.time)}${st.err?` · ${st.err}✗`:''}`:'aç →'}</span></button></li>`;
+    return `<li><button class="row${done?' done':''}" type="button" data-i="${i}"><span class="n">${pad(c.no)}</span><span><span class="t">${c.title}${c.intro?'<i class="tagi">giriş</i>':''}</span><span class="s">${c.N}×${c.N} · ${c.k} polis · ${c.S.length} şüpheli</span></span><span class="r num">${done?`${fmt(st.time)}${st.err?` · ${st.err}✗`:''}`:'aç →'}</span></button></li>`;
   }).join('');
   $('#ctaStart').textContent=CASES.some(c=>store[c.no]&&store[c.no].done)?'kaldığın yerden devam':'ilk vakayı aç';
 }
 $('#caseList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)nav('vaka-'+(+b.dataset.i+1))});
 
 /* ---------- kurallar ---------- */
-function ruleIcons(){
-  const s=(inner)=>`<svg viewBox="0 0 100 100">${inner}</svg>`;
+const RULE1='polis bulunduğu satır ve sütun boyunca görür. görüşü önüne çıkan ilk kişide durur: şüpheli, kurban ya da başka bir polis.';
+const RULE2='bu gece tahtada belli sayıda polis vardı ama nerede durduklarını bilmiyoruz. <b>katil dışındaki her şüpheliyi en az bir polis gördü.</b>';
+const RULE3='<b>katili de kurbanı da hiçbir polis görmedi.</b> katil kurbanın hemen yanındadır (çapraz dahil).';
+function rulesHTML(){
+  const s=inner=>`<svg viewBox="0 0 100 100">${inner}</svg>`;
   const bg=`<rect x="2" y="2" width="96" height="96" rx="14" style="fill:var(--paper-2)"/>`;
-  return{
-    police:s(bg+P.police(50,50)),
-    ok:s(bg+P.witOk(50,50,[0,1])),
-    num:s(bg+P.witNum(50,50,2)),
-    sus:s(bg+P.sus(50,50,'?')),
-    victim:s(bg+P.victim(50,50)),
-  };
-}
-function rulesHTML(c){
-  const I=ruleIcons(),hasNum=!c||c.wit.some(w=>w.t==='sayi'),hasOk=!c||c.wit.some(w=>w.t==='ok');
-  let h=`<ul class="rules">`;
-  h+=`<li>${I.police}<span><b>polis</b> etrafındaki 8 kareyi görür, oralar aydınlık kalır. kurban aydınlıkta olamaz; aydınlıkta duran şüpheli masumdur. polisin görmediği çizgili yerler <b>karanlık</b>.</span></li>`;
-  h+=`<li>${I.sus}<span><b>katil</b> kurbanının hemen yanındadır (çapraz dahil). her kurbanın yanında karanlıkta <b>tek bir şüpheli</b> durur, o da katilidir; ikinci bir karanlık şüpheli varsa orası kurban olamaz. her katil tek kişiyi öldürdü.</span></li>`;
-  if(hasOk)h+=`<li>${I.ok}<span><b>gören tanık:</b> okun çizgisinde, tahtanın sonuna kadar <b>tam bir katil</b> var. çizgi polisin ve tanıkların üstünden geçer. çizgideki öteki şüpheliler katil değil.</span></li>`;
-  if(hasNum)h+=`<li>${I.num}<span><b>duyan tanık:</b> <b>en yakın kurban</b> tam o kadar kare uzakta, daha yakında kurban yok. çapraz adım da 1 sayılır.</span></li>`;
-  h+=`<li>${I.victim}<span><b>kurbanlar</b> boş karelerdedir. kaç kurban olduğu vakanın başında yazar; hepsini bul.</span></li>`;
-  return h+`</ul>`;
+  return `<ul class="rules">
+    <li>${s(bg+P.sight(50,50)+P.police(22,50)+P.sus(80,50,'A',''))}<span><b>polis</b> bulunduğu satır ve sütun boyunca görür. görüşü önüne çıkan ilk kişide durur: şüpheli, kurban ya da başka bir polis.</span></li>
+    <li>${s(bg+P.sus(50,50,'B',''))}<span>${RULE2}</span></li>
+    <li>${s(bg+P.sus(30,50,'A','k')+P.victim(72,50))}<span>${RULE3}</span></li>
+  </ul>`;
 }
 
 /* ---------- nasıl oynanır ---------- */
 function renderHow(){
   if(!store.seenHow){store.seenHow=true;save()}
-  const d1={N:4,police:[[1,1]],sus:[[0,2],[3,3]],wit:[]};
-  const d3={N:4,police:[],sus:[[1,1],[1,3]],wit:[]};
-  const d2={N:4,police:[],sus:[[2,1],[0,3],[1,3]],wit:[{t:'ok',p:[3,0],d:[-1,1]}]};
-  const d4={N:4,police:[],sus:[],wit:[{t:'sayi',p:[1,1],n:2}]};
+  const key=(N,r,c)=>r*N+c;
+  // 1: polis [1,1]; A [1,2] görülür, B [1,3] arkada kalır
+  const d1={N:4,S:[[1,2],[1,3]],V:[3,3]};
+  // 2 ve 3: katil A hiç görülmedi, ötekiler görüldü
+  const d2={N:4,S:[[2,1],[0,2],[1,0]],V:[3,0]};
+  const d3={N:5,S:[[2,2],[0,3],[4,0]],V:[3,3]};
   $('#vHow').innerHTML=`
     <h1>nasıl oynanır</h1>
-    <p class="lead">bu gece birden çok cinayet işlendi. bütün kurbanların yerini bul; katiller kurbanlardan çıkar. ipuçlarının hiçbiri tek başına yetmez, birlikte düşünmen gerekir.</p>
-    <div class="demo">${boardSVG(d1,{mini:2,innocent:new Set([0])})}<div><span class="no">kural 1</span><h3>polis görür</h3><p>polis etrafındaki 8 kareyi görür, oralar aydınlık kalır. <b>kurban karanlıktadır</b>, yani çizgili bir karede. aydınlıkta duran şüpheli masumdur.</p></div></div>
-    <div class="demo">${boardSVG(d3,{mini:4,marks:{6:'x',8:'v'},smarks:{0:'k'}})}<div><span class="no">kural 2</span><h3>katil yanındadır</h3><p>her kurbanın hemen yanında (çapraz dahil) karanlıkta <b>tek bir şüpheli</b> durur: katili. A ile B'nin arasındaki kare kurban olamaz, çünkü ikisinin de yanında. her katil tek kişiyi öldürdü.</p></div></div>
-    <div class="demo">${boardSVG(d2,{mini:3,hl:d2.wit[0]})}<div><span class="no">kural 3a</span><h3>gören tanık</h3><p>okun çizgisinde, tahtanın sonuna kadar <b>tam bir katil</b> var: burada A ya da B, ama ikisi birden değil. çizgi polisin ve tanıkların üstünden geçer.</p></div></div>
-    <div class="demo">${boardSVG(d4,{mini:5,hl:d4.wit[0]})}<div><span class="no">kural 3b</span><h3>duyan tanık</h3><p><b>en yakın kurban</b> bu tanığa tam o kadar kare uzakta: kırmızı halkada en az bir kurban var, halkanın içinde hiç yok. dışında başka kurbanlar olabilir. çapraz adım da 1 sayılır.</p></div></div>
-    <p class="ctrl"><b>oynarken:</b> karanlık boş bir kareye bir kez dokun: × (kurban yok). iki kez: kurban. üçüncüde silinir. şüphelilere not düşebilirsin: bir dokunuş katil, iki dokunuş masum. bütün kurbanları işaretleyince <b>kontrol et</b>. tanığa dokunursan çizgisi ya da halkası görünür.</p>
+    <p class="lead">bu gece bir cinayet işlendi. polisleri boş karelere yerleştir, katili seç. her vakanın tek çözümü var; tahmin gerekmez.</p>
+    <div class="demo">${boardSVG(d1,{mini:1,police:new Set([key(4,1,1)])})}<div><span class="no">kural 1</span><h3>polis görür</h3><p>polis bulunduğu satır ve sütun boyunca görür. çizgi ilk kişide durur: A görülür, arkasındaki B görülmez. polisler de görüşü keser.</p></div></div>
+    <div class="demo">${boardSVG(d2,{mini:1,police:new Set([key(4,0,0)]),pick:0})}<div><span class="no">kural 2</span><h3>katil dışında herkes görüldü</h3><p>B ve C'yi polis gördü. A'yı kimse görmedi: katil o.</p></div></div>
+    <div class="demo">${boardSVG(d3,{mini:1,police:new Set([key(5,0,0)]),pick:0})}<div><span class="no">kural 3</span><h3>katil kurbanın yanında</h3><p>katili de kurbanı da hiçbir polis görmedi. katil kurbanın hemen yanındadır, çapraz dahil.</p></div></div>
+    <p class="ctrl"><b>oynarken:</b> boş kareye dokun: polis. bir daha: × (burada polis yok). bir daha: sil. şüpheliye dokun: katil, bir daha: masum, bir daha: sil. polis sayısı tamam ve katil seçiliyse <b>kontrol et</b>. ipucu sınırsız, ama sayılır.</p>
     <div class="acts"><button class="btn ink" type="button" id="howGo">ilk vakayı aç</button></div>`;
   $('#howGo').onclick=()=>{store.seenHow=true;save();nav('vaka-1')};
 }
 
 /* ---------- vaka ---------- */
-let G=null,timer=null,hlTimer=null;
+let G=null,timer=null,flashT=null;
 function stopTimer(){clearInterval(timer);timer=null}
 function elapsed(){return G?G.base+(G.startAt?Math.floor((Date.now()-G.startAt)/1000):0):0}
 function openCase(i){
   const c=CASES[i];
-  G={i,c,N:c.N,K:c.K,marks:{},smarks:{},err:0,hints:0,base:0,startAt:null,on:false,done:false,hl:null,focus:null,tut:null,tutHl:null,anim:null,animS:null,animHl:false,hist:[]};
+  G={i,c,N:c.N,police:new Set(),cross:new Set(),inn:new Set(),pick:null,virt:new Set(),err:0,hints:0,base:0,startAt:null,on:false,done:false,flash:null,focus:null,hSig:null,hist:[],tut:false,tutPre:[],tutPreI:0,tutSig:null,tutN:0};
   $('#vCase').hidden=false;
-  $('#cK').textContent=`vaka ${pad(c.no)} · ${c.N}×${c.N} · ${c.K} kurban`;$('#cTitle').textContent=c.title;
+  $('#cK').textContent=`vaka ${pad(c.no)} · ${c.N}×${c.N} · ${c.k} polis`;$('#cTitle').textContent=c.title;
   $('#sTime').textContent='0:00';$('#sTime').classList.remove('run');
   $('#stage').classList.add('pre');$('#cover').hidden=false;
   $('#coach').hidden=true;$('#status').hidden=false;
-  setStatus(c.no===1&&!store.tutDone?'ilk vaka: dosyayı açınca oyun sana kuralları tahta üzerinde gösterecek.':`bu gece ${c.K} kurban var. hazır olduğunda dosyayı aç.`);
+  setStatus(`bu gece ${c.k} polis var. hazır olduğunda dosyayı aç.`);
   renderLegend();draw(true);updateTools();
 }
 function draw(pre){
-  const s=boardSVG(G.c,{marks:G.marks,smarks:G.smarks,autoInn:true,hl:G.hl,done:G.done,pre,focus:G.focus,anim:G.anim,animS:G.animS,animHl:G.animHl});
+  const s=boardSVG(G.c,{police:G.police,cross:G.cross,pick:G.pick,inn:G.inn,done:G.done,focus:G.focus,flash:G.flash,pre});
   const b=$('#board');b.setAttribute('viewBox',s.match(/viewBox="([^"]+)"/)[1]);b.innerHTML=svgInner(s);
-  G.anim=null;G.animS=null;G.animHl=false;
 }
-function clearLit(){$('#board').querySelectorAll('.hatch[data-lit="1"]').forEach(e=>e.classList.add('clear'))}
-function clearLitNow(){$('#board').querySelectorAll('.hatch[data-lit="1"]').forEach(e=>{e.style.transition='none';e.classList.add('clear')})}
 function setStatus(t,k){$('#statusTxt').textContent=t;$('#status').className='status'+(k?' '+k:'')}
-const victimKeys=()=>Object.keys(G.marks).filter(q=>G.marks[q]==='v').map(Number);
+function setFlash(keys){
+  G.flash=keys&&keys.length?keys:null;draw();clearTimeout(flashT);
+  const g=G;flashT=setTimeout(()=>{if(G===g){G.flash=null;draw()}},2500);
+}
+const susKey=i=>G.c.S[i][0]*G.N+G.c.S[i][1];
 function updateTools(){
-  const on=G.on&&!G.done,nV=victimKeys().length;
-  $('#accuseBtn').disabled=!on||nV!==G.K;
-  $('#hintBtn').disabled=!on||G.hints>=3||!!G.tut;$('#hintC').textContent=3-G.hints;
+  const on=G.on&&!G.done;
+  $('#accuseBtn').disabled=!on||G.police.size!==G.c.k||G.pick==null;
+  $('#hintBtn').disabled=!on||G.tut;$('#hintC').textContent=G.hints;
   $('#undoBtn').disabled=!on||!G.hist.length;$('#clearBtn').disabled=!on;
 }
-// durum satırı: oyuncuya nerede olduğunu söyler
 function guide(){
   if(!G.on||G.done||G.tut)return;
-  const nV=victimKeys().length,K=G.K;
-  if(!nV)setStatus(`${K} kurban var. karanlık bir kareye bir kez dokun: ×, iki kez: kurban.`);
-  else if(nV<K)setStatus(`${nV}/${K} kurban işaretli.`,'go');
-  else if(nV===K)setStatus(`${K}/${K} kurban işaretli. emin olunca kontrol et.`,'go');
-  else setStatus(`${nV} kurban işaretledin, ama bu gece ${K} kurban var.`,'warn');
+  const n=G.police.size,k=G.c.k;
+  if(n>k)setStatus(`fazla polis koydun: bu gece ${k} polis var.`,'warn');
+  else if(n<k)setStatus(`${n}/${k} polis yerleştirildi.`,n?'go':'');
+  else if(G.pick==null)setStatus(`${k}/${k} polis yerleştirildi. şimdi katili seç: şüpheliye dokun.`,'go');
+  else setStatus(`${k}/${k} polis, katil seçili. emin olunca kontrol et.`,'go');
 }
+function redraw(){if(G.tut)tutUpdate();draw();updateTools();guide()}
 $('#startBtn').onclick=()=>{
   G.on=true;G.startAt=Date.now();
-  // önce çizgiler her yerde, sonra polisin gördüğü yerler silinir
-  draw(true);
   $('#cover').hidden=true;$('#stage').classList.remove('pre');
-  requestAnimationFrame(()=>requestAnimationFrame(clearLit));
   $('#sTime').classList.add('run');
   timer=setInterval(()=>{$('#sTime').textContent=fmt(elapsed())},1000);
-  updateTools();
-  if(G.c.no===1&&!store.tutDone)setTimeout(startTut,700);else guide();
+  if(G.c.intro&&!store.seen['t'+G.c.no])startTut();
+  redraw();
 };
-function occupant(r,c){
-  const C=G.c;
-  if(C.police.some(p=>p[0]===r&&p[1]===c))return{k:'police'};
-  const si=C.sus.findIndex(p=>p[0]===r&&p[1]===c);if(si>=0)return{k:'sus',i:si};
-  const wi=C.wit.findIndex(w=>w.p[0]===r&&w.p[1]===c);if(wi>=0)return{k:'wit',i:wi};
-  return null;
-}
-const isLit=p=>G.c.police.some(q=>cheb(p,q)<=1);
-function snap(){G.hist.push({marks:{...G.marks},smarks:{...G.smarks}});if(G.hist.length>120)G.hist.shift()}
-function redraw(){draw();clearLitNow();updateTools();guide()}
+const copySet=s=>new Set(s);
+function snap(){G.hist.push({police:copySet(G.police),cross:copySet(G.cross),inn:copySet(G.inn),pick:G.pick});if(G.hist.length>150)G.hist.shift()}
+function changed(){G.flash=null;clearTimeout(flashT);G.hSig=null}
 $('#board').addEventListener('click',e=>{
   if(!G||!G.on||G.done)return;
   const b=$('#board'),pt=b.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
   const p=pt.matrixTransform(b.getScreenCTM().inverse());
   const r=Math.floor(p.y/U),c=Math.floor(p.x/U),N=G.N;
   if(r<0||c<0||r>=N||c>=N)return;
-  const o=occupant(r,c);
-  if(o&&o.k==='wit'){
-    G.hl=G.c.wit[o.i];G.animHl=true;redraw();clearTimeout(hlTimer);
-    hlTimer=setTimeout(()=>{if(G&&!G.done){G.hl=G.tutHl;redraw()}},3000);
-    return;
-  }
-  if(G.tut)return;
-  if(o&&o.k==='sus'){
-    if(isLit(G.c.sus[o.i])){toast(`polis ${L[o.i]} şüphelisini görüyor. ${L[o.i]} masum.`);return}
-    snap();const cur=G.smarks[o.i];
-    if(!cur)G.smarks[o.i]='k';else if(cur==='k')G.smarks[o.i]='i';else delete G.smarks[o.i];
-    G.animS=o.i;redraw();
-    return;
-  }
-  if(o&&o.k==='police'){toast('polis: etrafındaki 8 kareyi görür.');return}
-  if(isLit([r,c])){toast('polis burayı görüyor. kurban burada olamaz.');return}
-  snap();
-  const k=r*N+c,cur=G.marks[k];
-  if(!cur)G.marks[k]='x';
-  else if(cur==='x')G.marks[k]='v';
-  else delete G.marks[k];
-  G.anim=k;redraw();
+  const k=r*N+c,C=G.c;
+  if(C.V[0]===r&&C.V[1]===c){toast('kurban. katil hemen yanında.');return}
+  const si=C.S.findIndex(s=>s[0]===r&&s[1]===c);
+  snap();changed();
+  if(si>=0){
+    if(G.pick===si){G.pick=null;G.inn.add(si)}
+    else if(G.inn.has(si))G.inn.delete(si);
+    else{G.pick=si;G.inn.delete(si)}
+  }else if(G.police.has(k)){G.police.delete(k);G.cross.add(k)}
+  else if(G.cross.has(k))G.cross.delete(k);
+  else G.police.add(k);
+  redraw();
 });
-$('#accuseBtn').onclick=checkAccuse;
-const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
-function checkAccuse(){
-  const C=G.c,vk=victimKeys(),sol=C.victims.map(v=>v[0]*G.N+v[1]);
-  if(sameSet(vk,sol)){endTut(true);win();return}
+$('#accuseBtn').onclick=()=>{
+  if(!G.on||G.done)return;
+  const res=KN.check(G.c,[...G.police],G.pick);
+  if(res.ok){win();return}
   G.err++;
-  const w=whyWrong(vk);
-  G.focus=w.cells||null;redraw();
-  setStatus('dosya tutmuyor: '+w.t,'warn');
-  setTimeout(()=>{if(G&&!G.done&&G.focus===w.cells){G.focus=null;redraw();setStatus('dosya tutmuyor: '+w.t,'warn')}},2600);
-}
-// işaretli kurbanların hangi kurala takıldığını söyler
-const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1];
-function onRayOf(w,p){const dr=p[0]-w.p[0],dc=p[1]-w.p[1];if(!dr&&!dc)return false;if(dr&&dc&&Math.abs(dr)!==Math.abs(dc))return false;return Math.sign(dr)===w.d[0]&&Math.sign(dc)===w.d[1]}
-const darkNb=v=>G.c.sus.map((s,i)=>i).filter(i=>!isLit(G.c.sus[i])&&cheb(G.c.sus[i],v)===1);
-const DIRW={'0,-1':'sola','0,1':'sağa','-1,0':'yukarı','1,0':'aşağı','-1,-1':'sol üste','-1,1':'sağ üste','1,-1':'sol alta','1,1':'sağ alta'};
-function whyWrong(vk){
-  const C=G.c,N=G.N,V=vk.map(k=>[Math.floor(k/N),k%N]);
-  // tek tek kareler
-  for(const v of V){
-    for(const w of C.wit)if(w.t==='sayi'&&cheb(w.p,v)<w.n)return{t:`işaretli bir kurban ${w.n} diyen tanığa ${cheb(w.p,v)} kare uzakta. en yakın kurban ${w.n} kare uzakta olmalı, daha yakında kurban olamaz.`,cells:[v,w.p]};
-    const nb=darkNb(v);
-    if(!nb.length)return{t:'işaretli bir kurbanın yanında karanlıkta hiç şüpheli yok. katil kurbanın hemen yanında olmalı.',cells:[v]};
-    if(nb.length>1)return{t:`işaretli bir kurbanın yanında ${names(nb.map(i=>L[i]))} var. kurbanın yanında karanlıkta tek bir şüpheli olmalı.`,cells:[v,...nb.map(i=>C.sus[i])]};
-  }
-  // aynı katil iki kurbanın yanında
-  const kill=V.map(v=>darkNb(v)[0]);
-  for(let a=0;a<V.length;a++)for(let b=a+1;b<V.length;b++)if(kill[a]===kill[b])return{t:`iki kurbanın da katili ${L[kill[a]]} çıkıyor. her katil tek kişiyi öldürdü.`,cells:[V[a],V[b],C.sus[kill[a]]]};
-  // tanıklar
-  for(const w of C.wit){
-    if(w.t==='sayi'){const d=Math.min(...V.map(v=>cheb(w.p,v)));if(d!==w.n)return{t:`${w.n} diyen tanığa en yakın kurban ${d} kare uzakta çıkıyor. halkasında en az bir kurban olmalı.`,cells:[w.p]}}
-    else{const k=kill.filter(i=>onRayOf(w,C.sus[i]));if(k.length!==1)return{t:`${DIRW[w.d.join(',')]} bakan tanığın çizgisinde ${k.length?k.length+' katil':'hiç katil'} çıkıyor. tam bir katil olmalı.`,cells:[w.p,...k.map(i=>C.sus[i])]}}
-  }
-  return{t:'kurallar tutuyor ama kurbanlar başka yerde. ipuçlarına bir daha bak.'};
-}
-$('#hintBtn').onclick=()=>{
-  const C=G.c,N=G.N,opts=[],sol=C.victims.map(v=>v[0]*N+v[1]);
-  // önce yanlış işaretlenmiş kurbanı söyle
-  const bad=victimKeys().find(k=>!sol.includes(k));
-  if(bad!=null){snap();G.marks[bad]='x';G.hints++;G.anim=bad;redraw();toast('işaretlediğin bir kurban yanlıştı, × yapıldı.');return}
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
-    const k=r*N+c;if(occupant(r,c)||isLit([r,c])||G.marks[k])continue;
-    if(sol.includes(k))continue;
-    const v=[r,c],easy=darkNb(v).length!==1||C.wit.some(w=>w.t==='sayi'&&cheb(w.p,v)<w.n);
-    opts.push({k,s:easy?0:1});
-  }
-  if(!opts.length){toast('elenecek kare kalmadı.');return}
-  const m=Math.min(...opts.map(o=>o.s)),best=opts.filter(o=>o.s===m);
-  snap();const k=best[Math.floor(Math.random()*best.length)].k;G.marks[k]='x';G.hints++;G.anim=k;
-  redraw();toast('bir kare elendi: kurban orada olamaz.');
+  setStatus(lc(res.msg),'warn');
+  setFlash(res.cells);
 };
-$('#undoBtn').onclick=()=>{const s=G.hist.pop();if(!s)return;G.marks=s.marks;G.smarks=s.smarks;redraw()};
-$('#clearBtn').onclick=()=>{snap();G.marks={};G.smarks={};redraw();setStatus('tahta temizlendi. geri almak için ↶ düğmesine bas.')};
-$('#rulesBtn').onclick=()=>openSheet(`<div class="grab"></div><h3>kurallar</h3>${rulesHTML(G&&G.c)}<div class="acts"><button class="btn ink grow" type="button" id="rOk">tamam</button></div>`,()=>{$('#rOk').onclick=closeSheet},true);
+function hintState(virt){return{police:new Set(G.police),cross:new Set(virt?[...G.cross,...G.virt]:G.cross),innocent:new Set(G.inn),pick:G.pick}}
+const stateSig=()=>JSON.stringify([[...G.police].sort(),[...G.cross].sort(),[...G.inn].sort(),G.pick]);
+$('#hintBtn').onclick=()=>{
+  if(!G.on||G.done||G.tut)return;
+  const h=KN.hint(G.c,hintState()),sig=stateSig();
+  const lvl=G.hSig===sig?2:1;
+  if(lvl===1&&h.kind!=='bitti')G.hints++;
+  G.hSig=sig;
+  setStatus(lc(lvl===1?h.short:(h.long||h.short)),h.wrong?'warn':'go');
+  const keys=[...(h.cells||[]),...(h.sus||[]).map(susKey),...(h.focusSus||[]).map(susKey)];
+  updateTools();
+  setFlash([...new Set(keys)]);
+};
+$('#undoBtn').onclick=()=>{const s=G.hist.pop();if(!s)return;G.police=s.police;G.cross=s.cross;G.inn=s.inn;G.pick=s.pick;G.virt=new Set();changed();redraw()};
+$('#clearBtn').onclick=()=>{snap();G.police=new Set();G.cross=new Set();G.inn=new Set();G.pick=null;G.virt=new Set();changed();redraw();setStatus('tahta temizlendi. geri almak için ↶ düğmesine bas.')};
+$('#rulesBtn').onclick=()=>openSheet(`<div class="grab"></div><h3>kurallar</h3>${rulesHTML()}<p>polisleri boş karelere yerleştir, katili seç, kontrol et. her vakanın tek çözümü var; tahmin gerekmez.</p><div class="acts"><button class="btn ink grow" type="button" id="rOk">tamam</button></div>`,()=>{$('#rOk').onclick=closeSheet},true);
 
 /* ---------- açıklama satırı ---------- */
 function renderLegend(){
   const s=inner=>`<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
-  const hatch=`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><pattern id="hleg" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="16" style="stroke:var(--hatch);stroke-width:5"/></pattern></defs><rect x="8" y="8" width="84" height="84" rx="10" fill="url(#hleg)" style="stroke:var(--line);stroke-width:3"/></svg>`;
-  const c=G.c,hasOk=c.wit.some(w=>w.t==='ok'),hasNum=c.wit.some(w=>w.t==='sayi');
-  $('#legend').innerHTML=`<span>${s(P.police(50,50))}polis</span><span>${s(P.sus(50,50,'A'))}şüpheli</span>${hasOk?`<span>${s(P.witOk(50,50,[0,1]))}çizgide tam bir katil</span>`:''}${hasNum?`<span>${s(P.witNum(50,50,2))}en yakın kurbana mesafe</span>`:''}<span>${hatch}karanlık: polis görmüyor</span><span>${s(P.victim(50,50))}kurban</span><span class="tip">kareye bir dokun: × · iki dokun: kurban · şüpheliye dokun: katil / masum notu</span>`;
+  $('#legend').innerHTML=`<span>${s(P.police(50,50))}polis (sen yerleştirirsin)</span><span>${s(P.sus(50,50,'A',''))}şüpheli</span><span>${s(P.victim(50,50))}kurban</span><span>${s(P.sight(50,50))}görüş çizgisi</span><span class="tip">boş kareye dokun: polis · bir daha: × · şüpheliye dokun: katil / masum</span>`;
 }
 
-/* ---------- ilk vaka eğitimi (çözümü söylemez, kuralları tahtada gösterir) ---------- */
+/* ---------- giriş vakaları (cevabı vermez, yolu gösterir) ---------- */
+function victimLine(c){
+  const N=c.N,occ=new Set(c.S.map(s=>s[0]*N+s[1])),out=[];
+  for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    let r=c.V[0]+dr,q=c.V[1]+dc;
+    while(r>=0&&q>=0&&r<N&&q<N&&!occ.has(r*N+q)){out.push(r*N+q);r+=dr;q+=dc}
+  }
+  return out;
+}
 function startTut(){
-  if(!G||G.done)return;
-  const C=G.c,N=G.N,all=C.sus.map((s,i)=>i),inn=all.filter(i=>isLit(C.sus[i])),dark=all.filter(i=>!isLit(C.sus[i]));
-  const ring=p=>{const a=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const r=p[0]+dr,c=p[1]+dc;if(r>=0&&c>=0&&r<N&&c<N)a.push([r,c])}return a};
-  const wo=C.wit.find(w=>w.t==='ok'),wn=C.wit.find(w=>w.t==='sayi');
-  const steps=[{t:'yıldızlar polis. etrafındaki 8 kareyi görürler, oralar aydınlık. kurbanlar karanlıkta, çizgili karelerde.',focus:C.police.flatMap(ring)}];
-  if(inn.length)steps.push({t:`${names(inn.map(i=>L[i]))} polisin gördüğü yerde duruyor. o yüzden masum, soluk görünüyor.`,focus:inn.map(i=>C.sus[i])});
-  steps.push({t:'her kurbanın hemen yanında karanlıkta tek bir şüpheli durur: katili. iki karanlık şüphelinin birden yanındaki kare kurban olamaz.',focus:dark.map(i=>C.sus[i])});
-  if(wo){const rl=dark.filter(i=>onRayOf(wo,C.sus[i])).map(i=>L[i]);steps.push({t:`bu tanığın okunun çizgisinde tam bir katil var${rl.length?`: ${names(rl).replace(/ ve /,' ya da ')}, ama ${rl.length>2?'yalnızca biri':'ikisi birden değil'}`:''}.`,focus:[wo.p],hl:wo})}
-  if(wn)steps.push({t:`bu tanığa en yakın kurban tam ${wn.n} kare uzakta. kırmızı halkada en az bir kurban var, halkanın içinde hiç yok.`,focus:[wn.p],hl:wn});
-  steps.push({t:`bu gece ${C.K} kurban var. hepsini bul: kareye bir dokun ×, iki dokun kurban. kurallara ↗ üstteki ? düğmesinden yeniden bakabilirsin.`.replace(' ↗',''),last:true});
-  G.tut=steps;G.tutI=-1;nextTut();
-}
-function nextTut(){
-  G.tutI++;const s=G.tut[G.tutI];if(!s){endTut(true);return}
-  G.focus=s.focus||null;G.hl=s.hl||null;G.tutHl=s.hl||null;G.animHl=!!s.hl;
-  draw();clearLitNow();updateTools();
+  const c=G.c,pre=[];
+  if(c.intro===1){
+    pre.push({t:'3 kural var. polis satırında ve sütununda ilk gördüğü kişiye kadar bakar. katil dışındaki her şüpheliyi en az bir polis gördü. katili de kurbanı da kimse görmedi; katil kurbanın hemen yanında.'});
+    pre.push({t:'kurbanı kimse görmedi. bu karelere polis konamaz. istersen × koy.',focus:victimLine(c)});
+  }else if(c.intro===2)pre.push({t:'bu kez kurbanın yanında birden çok şüpheli var. hangisini kimse görmedi?'});
+  else pre.push({t:'artık iki polis var. her polisin gördüğünü hesapla.'});
+  G.tut=true;G.tutPre=pre;G.tutPreI=0;G.tutSig=null;G.tutN=0;
   $('#status').hidden=true;$('#coach').hidden=false;
-  $('#coach').innerHTML=`<div class="step">ilk vaka · ${G.tutI+1}/${G.tut.length}</div><p>${s.t}</p><div class="row2"><button class="btn ink" type="button" id="tutNext">${s.last?'başla':'devam'}</button>${s.last?'<span></span>':'<button class="skip" type="button" id="tutSkip">eğitimi geç</button>'}</div>`;
-  $('#tutNext').onclick=nextTut;
-  const sk=$('#tutSkip');if(sk)sk.onclick=()=>endTut(true);
 }
-function endTut(done){
-  if(!G||!G.tut)return;
-  G.tut=null;G.focus=null;G.tutHl=null;G.hl=null;
-  if(done){store.tutDone=true;save()}
+function tutUpdate(){
+  let text,focus=[],next=false,bad=false,sig;
+  if(G.tutPreI<G.tutPre.length){
+    const s=G.tutPre[G.tutPreI];text=s.t;focus=s.focus||[];next=true;sig='pre'+G.tutPreI;
+  }else{
+    const h=KN.hint(G.c,hintState(true));
+    bad=!!h.wrong;
+    text=h.kind==='bitti'?'katili seçtin. şimdi kontrol et.':lc(h.long||h.short);
+    focus=[...(h.cells||[]),...(h.police||[]),...(h.empty||[]),...(h.sus||[]).map(susKey),...(h.focusSus||[]).map(susKey)];
+    next=!bad&&!!((h.empty&&h.empty.length)||(h.innocent&&h.innocent.length&&h.killer===undefined));
+    G.tutEmpty=next?(h.empty||[]):null;G.tutInn=next?(h.innocent||[]):null;
+    sig=JSON.stringify([h.kind,h.cells,h.police,h.empty,h.sus,h.killer,h.innocent,bad]);
+  }
+  if(sig!==G.tutSig){G.tutSig=sig;G.tutN++}
+  G.focus=[...new Set(focus)];
+  $('#coach').innerHTML=`<div class="step">giriş · adım ${G.tutN}</div><p class="${bad?'bad':''}">${text}</p><div class="row2">${next?'<button class="btn ink" type="button" data-act="next">devam</button>':'<span></span>'}<button class="skip" type="button" data-act="skip">eğitimi geç</button></div>`;
+}
+$('#coach').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||!G||!G.tut)return;
+  if(b.dataset.act==='skip'){store.seen['t'+G.c.no]=1;save();endTut();redraw();return}
+  if(G.tutPreI<G.tutPre.length)G.tutPreI++;
+  else{if(G.tutEmpty)G.tutEmpty.forEach(k=>G.virt.add(k));if(G.tutInn){snap();G.tutInn.forEach(i=>{G.inn.add(i);if(G.pick===i)G.pick=null})}}
+  redraw();
+});
+function endTut(){
+  if(!G)return;
+  G.tut=false;G.focus=null;
   $('#coach').hidden=true;$('#status').hidden=false;
-  if(!G.done)redraw();
 }
 
 function win(){
-  G.done=true;G.focus=null;G.base=elapsed();G.startAt=null;stopTimer();
-  const C=G.c,t=G.base,prev=store[C.no],kn=names(C.killers.map(i=>L[i]));
+  if(G.tut){store.seen['t'+G.c.no]=1;endTut()}
+  G.done=true;G.focus=null;G.flash=null;clearTimeout(flashT);G.base=elapsed();G.startAt=null;stopTimer();
+  const C=G.c,t=G.base,prev=store[C.no],kn=L[G.pick];
   store[C.no]={done:true,time:prev&&prev.done?Math.min(prev.time,t):t,err:G.err,hints:G.hints};save();
-  G.hl=null;redraw();
+  draw();updateTools();
   $('#sTime').classList.remove('run');$('#sTime').textContent=fmt(t);
-  setStatus(`dosya kapandı. katiller: ${kn}.`,'go');
+  setStatus(`dosya kapandı. katil ${kn}: onu da kurbanı da hiçbir polis görmedi.`,'go');
   const next=CASES[G.i+1];
-  const share=`kör nokta · vaka ${pad(C.no)} · ${C.K} kurban\n${fmt(t)} · ${G.err} hata · ${G.hints} ipucu\n${SITE}`;
-  setTimeout(()=>{if(!G||!G.done||G.c!==C)return;openSheet(`<div class="grab"></div><h3>bütün kurbanlar bulundu.</h3>
-    <p>katiller ${kn}. her biri, kurbanının yanında karanlıkta duran tek şüpheliydi.</p>
+  const share=`kör nokta · vaka ${pad(C.no)}\n${fmt(t)} · ${G.err} hata · ${G.hints} ipucu\n${SITE}`;
+  setTimeout(()=>{if(!G||!G.done||G.c!==C)return;openSheet(`<div class="grab"></div><h3>dosya kapandı.</h3>
+    <p>katil ${kn}: onu da kurbanı da hiçbir polis görmedi.</p>
     <div class="stats num"><div><b>${fmt(t)}</b>süre</div><div><b>${G.err}</b>hata</div><div><b>${G.hints}</b>ipucu</div></div>
     <div class="share" id="shareTxt">${share.replace(/</g,'&lt;')}</div>
     <div class="acts">${next?`<button class="btn ink grow" type="button" id="sNext">sonraki vaka</button>`:`<button class="btn ink grow" type="button" id="sHome">bütün dosyalar kapandı</button>`}<button class="btn" type="button" id="sCopy"><svg class="ico"><use href="#i-copy"/></svg>kopyala</button></div>`,()=>{
