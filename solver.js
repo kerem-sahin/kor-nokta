@@ -132,7 +132,7 @@
           return { kind: 'sayim', st, cells: z, sus: pack.map(n => n.i),
             short: pack.length === 1 ? `Kaç polis kaldı? ${acc(pack[0].i)} kim görebilir?` : `${names(ns)}: bunları görecek polisleri say.`,
             long: pack.length === 1
-              ? `${acc(pack[0].i)} bir polis görmüş olmalı ve elinde tek polis kaldı. O polis ${acc(pack[0].i)} görebilecek karelerden birinde; başka kareye polis konamaz.`
+              ? `${acc(pack[0].i)} bir polis görmüş olmalı ve elinde tek polis kaldı. o polis ${acc(pack[0].i)} görebilecek karelerden birinde; başka kareye polis konamaz.`
               : `${names(ns)} birbirinden uzak: her biri ayrı bir polis istiyor ve elinde tam ${rem} polis kaldı. Polislerin hepsi bunları görecek karelere gidecek; başka kareye polis konamaz.` }; }
       }
     }
