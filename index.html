@@ -143,6 +143,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .how .demo p{margin:0;font-size:14px;color:var(--ink-2)}
 .how .demo .no{font-size:13px;font-weight:500;color:var(--pencil);display:block;margin-bottom:6px}
 .how .ctrl{padding:18px 0;color:var(--ink-2);font-size:14px}
+.foot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.about h2{margin:26px 0 6px;font:700 19px/1.2 var(--sans);letter-spacing:-.02em}
+.about p{margin:0 0 10px;color:var(--ink-2);font-size:15px}
+.about a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.about .links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}
 .how .ctrl b{color:var(--ink)}
 
 /* alt sayfa */
@@ -208,10 +213,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <div class="cta"><button class="btn ink" type="button" id="ctaStart">ilk vakayı aç</button><button class="btn" type="button" id="ctaHow">nasıl oynanır</button></div>
     <div class="label" id="listLabel">dosyalar</div>
     <ul class="list" id="caseList"></ul>
-    <p class="foot">her vakanın tek bir çözümü var ve tahmin etmeden, yalnızca mantıkla çözülür.</p>
+    <p class="foot">her vakanın tek bir çözümü var ve tahmin etmeden, yalnızca mantıkla çözülür.<br>kör nokta, Kerem Şahin'in bağımsız projesi · <a href="#hakkinda" id="aboutLink">hakkında</a></p>
   </section>
 
   <section id="vHow" class="how" hidden></section>
+
+  <section id="vAbout" class="how about" hidden>
+    <h1>hakkında</h1>
+    <p class="lead">kör nokta, Kerem Şahin'in bağımsız projesi. küçük bir mantık bulmacası: polisin görmediği yeri bulup katili ortaya çıkarıyorsun.</p>
+    <h2>nereden çıktı</h2>
+    <p>fikir üç simgeyle başladı: kare polis, üçgen şüpheli, yuvarlak kurban. kurallar birkaç kez baştan yazıldı; arkadaşlarla oynanan denemelerden geçen sürüm bu.</p>
+    <h2>vakalar nasıl hazırlanıyor</h2>
+    <p>vakaları bir program üretiyor ve her birini tek tek kontrol ediyor: tek bir çözümü var ve tahmin etmeden, adım adım mantıkla çözülebiliyor. bu şartı sağlamayan vaka atılıyor. zorluk, “şuraya polis koyarsam ne olur?” diye kaç kez düşünmen gerektiğine göre ayarlanıyor.</p>
+    <h2>reklam yok, hesap yok</h2>
+    <p>ilerlemen ve serin yalnızca bu tarayıcıda saklanıyor, hiçbir yere gönderilmiyor.</p>
+    <h2>iletişim</h2>
+    <p id="aboutMail" hidden>bir vakada hata mı buldun, bir fikrin mi var? <a id="aboutMailA" href="#"></a></p>
+    <div class="links"><a href="https://kerem-sahin.github.io/" target="_blank" rel="noopener">kerem-sahin.github.io</a><a href="https://github.com/kerem-sahin" target="_blank" rel="noopener">github</a></div>
+    <div class="acts" style="margin-top:22px"><button class="btn ink" type="button" id="aboutGo">oyuna dön</button></div>
+  </section>
 
   <section id="vCase" hidden>
     <div class="meta">
@@ -340,18 +360,24 @@ function nav(h){curHash=h;const before=location.hash;try{location.hash=h}catch(e
 function route(){
   const h=location.hash?location.hash.slice(1):curHash;
   stopTimer();closeSheet();clearTimeout(flashT);heroT.forEach(clearTimeout);
-  ['vHome','vHow','vCase'].forEach(id=>$('#'+id).hidden=true);
+  ['vHome','vHow','vCase','vAbout'].forEach(id=>$('#'+id).hidden=true);
   $('#navCases').setAttribute('aria-current',String(h===''));
   $('#navHow').setAttribute('aria-current',String(h==='nasil'));
   const m=h.match(/^vaka-(\d+)$/);
   if(m&&CASES[+m[1]-1]){openCase(+m[1]-1)}
   else if(h==='gun'&&todayCase()){openCase(-1,todayCase())}
   else if(h==='nasil'){renderHow();$('#vHow').hidden=false}
+  else if(h==='hakkinda'){$('#vAbout').hidden=false}
   else{renderHome();$('#vHome').hidden=false}
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
 $('#homeLink').onclick=e=>{e.preventDefault();nav('')};
+$('#aboutLink').onclick=e=>{e.preventDefault();nav('hakkinda')};
+$('#aboutGo').onclick=()=>nav('');
+/* iletişim e-postası: boşsa satır gizli kalır */
+const CONTACT='';
+if(CONTACT){$('#aboutMailA').textContent=CONTACT;$('#aboutMailA').href='mailto:'+CONTACT;$('#aboutMail').hidden=false}
 $('#navCases').onclick=()=>nav('');
 $('#navHow').onclick=()=>nav('nasil');
 $('#ctaHow').onclick=()=>nav('nasil');
