@@ -95,7 +95,7 @@ if(require.main===module){
   const R=mulberry32(seed);
   const prev=(()=>{try{const w={};new Function('window',fs.readFileSync(path.join(__dirname,'..','cases.js'),'utf8'))(w);return w.KN_CASES||[]}catch(e){return[]}})();
   const out=SPECS.map((spec,i)=>{
-    if(only&&!only.includes(i+1)&&prev[i]&&prev[i].police)return prev[i];
+    if(only&&!only.includes(i+1)&&prev[i])return prev[i];
     let best=null;const t0=Date.now();
     while(Date.now()-t0<(spec.N>=9?240000:90000)){
       const r=tryCase(R,spec);if(!r||!fits(r.g,spec.want))continue;
@@ -106,7 +106,8 @@ if(require.main===module){
     if(!best){console.log(`#${i+1} ${spec.title}: üretilemedi, atlandı`);return null}
     const c=best.c,g=best.g;
     console.log(`#${i+1} ${spec.title}: ${c.N}x${c.N} polis=${c.k} şüpheli=${c.S.length} | adım=${g.steps} sayım=${g.sayim} varsayım=${g.trials}`);
-    return{no:i+1,title:spec.title,N:c.N,k:c.k,S:c.S,V:c.V,police:c.police,killer:c.killer,intro:spec.intro||0,steps:g.steps,trials:g.trials};
+    // cevap (polis yerleri, katil) dosyaya yazılmaz: oyun açılınca KN.solve bulur
+    return{no:i+1,title:spec.title,N:c.N,k:c.k,S:c.S,V:c.V,intro:spec.intro||0,steps:g.steps,trials:g.trials};
   }).filter(Boolean).map((c,i)=>({...c,no:i+1}));
   const txt='// Otomatik üretildi: node tools/generate.js\nwindow.KN_CASES = '+JSON.stringify(out)+';\n';
   fs.writeFileSync(path.join(__dirname,'..','cases.js'),txt);

@@ -63,6 +63,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .row .tagi{font-style:normal;font-size:11.5px;font-weight:600;color:var(--red);margin-left:6px}
 .row .s{display:block;font-size:12.5px;color:var(--pencil);margin-top:1px}
 .row .r{font-size:12.5px;color:var(--pencil);text-align:right}
+.row .lv{letter-spacing:1px;margin-left:6px;color:var(--ink-2)}
+.row .lv i{font-style:normal;color:var(--line)}
+.row .ok{color:var(--red);font-weight:700;margin-right:4px}
 .row.done .r{color:var(--ink-2)}
 .foot{margin-top:34px;font-size:12px;color:var(--pencil);text-align:center;text-wrap:balance}
 
@@ -140,9 +143,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
 /* çizim animasyonları */
 .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .45s ease forwards}
-.stamp{transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,1.4,.4,1) .15s both}
+.stamp{transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,1.4,.4,1) .15s both,stampfade .7s ease 2.4s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes stamp{from{opacity:0;transform:rotate(-9deg) scale(1.9)}to{opacity:1;transform:rotate(-9deg) scale(1)}}
+@keyframes stampfade{to{opacity:.14}}
 @keyframes up{from{transform:translateY(14px);opacity:0}}
 @keyframes fade{from{opacity:0}}
 @media (max-width:420px){.hero{grid-template-columns:1fr 92px;gap:14px}.hero h1{font-size:33px}.hero svg{width:92px;height:92px}}
@@ -182,7 +186,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
       <div id="heroArt"></div>
     </div>
     <div class="cta"><button class="btn ink" type="button" id="ctaStart">ilk vakayı aç</button><button class="btn" type="button" id="ctaHow">nasıl oynanır</button></div>
-    <div class="label">dosyalar</div>
+    <div class="label" id="listLabel">dosyalar</div>
     <ul class="list" id="caseList"></ul>
     <p class="foot">her vakanın tek bir çözümü var ve tahmin etmeden, yalnızca mantıkla çözülür.</p>
   </section>
@@ -213,8 +217,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 <div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="solver.js?v=4"></script>
-<script src="cases.js?v=c6204935"></script>
+<script src="solver.js?v=5"></script>
+<script src="cases.js?v=87bf0459"></script>
 <script>
 (function(){
 'use strict';
@@ -310,13 +314,17 @@ $('#ctaHow').onclick=()=>nav('nasil');
 $('#ctaStart').onclick=()=>{const i=CASES.findIndex(c=>!(store[c.no]&&store[c.no].done));nav('vaka-'+((i<0?0:i)+1))};
 
 /* ---------- ana sayfa ---------- */
+// zorluk 1-3: varsayım ("ya şöyleyse") adımı ve polis sayısına göre
+const caseLvl=c=>c.trials>=2?3:(c.trials===1||c.k>=3)?2:1;
 function renderHome(){
   const c=CASES[0];
   if(c)$('#heroArt').innerHTML=boardSVG(c,{mini:1});
   $('#caseList').innerHTML=CASES.map((c,i)=>{
     const st=store[c.no],done=st&&st.done;
-    return `<li><button class="row${done?' done':''}" type="button" data-i="${i}"><span class="n">${pad(c.no)}</span><span><span class="t">${c.title}${c.intro?'<i class="tagi">giriş</i>':''}</span><span class="s">${c.N}×${c.N} · ${c.k} polis · ${c.S.length} şüpheli</span></span><span class="r num">${done?`${fmt(st.time)}${st.err?` · ${st.err}✗`:''}`:'aç →'}</span></button></li>`;
+    return `<li><button class="row${done?' done':''}" type="button" data-i="${i}"><span class="n">${pad(c.no)}</span><span><span class="t">${c.title}${c.intro?'<i class="tagi">giriş</i>':''}</span><span class="s">${c.N}×${c.N} · ${c.k} polis · ${c.S.length} şüpheli${c.intro?'':`<span class="lv" aria-label="zorluk ${caseLvl(c)}/3">${'●'.repeat(caseLvl(c))}<i>${'●'.repeat(3-caseLvl(c))}</i></span>`}</span></span><span class="r num">${done?`<span class="ok">✓</span>${fmt(st.time)}${st.err?` · ${st.err}✗`:''}`:'aç →'}</span></button></li>`;
   }).join('');
+  const nd=CASES.filter(c=>store[c.no]&&store[c.no].done).length;
+  $('#listLabel').textContent=nd?`dosyalar · ${nd}/${CASES.length} kapandı`:'dosyalar';
   $('#ctaStart').textContent=CASES.some(c=>store[c.no]&&store[c.no].done)?'kaldığın yerden devam':'ilk vakayı aç';
 }
 $('#caseList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)nav('vaka-'+(+b.dataset.i+1))});
@@ -382,7 +390,9 @@ function setFlash(keys){
 const susKey=i=>G.c.S[i][0]*G.N+G.c.S[i][1];
 function updateTools(){
   const on=G.on&&!G.done;
-  $('#accuseBtn').disabled=!on||G.police.size!==G.c.k||G.pick==null;
+  const ab=$('#accuseBtn');
+  if(G.done){ab.disabled=false;ab.textContent=G.i+1<CASES.length?'sonraki vaka →':'bütün dosyalar';}
+  else{ab.textContent='kontrol et';ab.disabled=!on||G.police.size!==G.c.k||G.pick==null;}
   $('#hintBtn').disabled=!on||G.tut;$('#hintC').textContent=G.hints;
   $('#undoBtn').disabled=!on||!G.hist.length;$('#clearBtn').disabled=!on;
 }
@@ -426,7 +436,8 @@ $('#board').addEventListener('click',e=>{
   redraw();
 });
 $('#accuseBtn').onclick=()=>{
-  if(!G.on||G.done)return;
+  if(G&&G.done){nav(G.i+1<CASES.length?'vaka-'+(G.i+2):'');return}
+  if(!G.on)return;
   const res=KN.check(G.c,[...G.police],G.pick);
   if(res.ok){win();return}
   G.err++;
@@ -514,7 +525,7 @@ function win(){
   $('#sTime').classList.remove('run');$('#sTime').textContent=fmt(t);
   setStatus(`dosya kapandı. katil ${kn}: onu da kurbanı da hiçbir polis görmedi.`,'go');
   const next=CASES[G.i+1];
-  const share=`kör nokta · vaka ${pad(C.no)}\n${fmt(t)} · ${G.err} hata · ${G.hints} ipucu\n${SITE}`;
+  const share=`kör nokta · vaka ${pad(C.no)} «${C.title}»${C.intro?'':' '+'●'.repeat(caseLvl(C))+'○'.repeat(3-caseLvl(C))}\n${'⬛'.repeat(C.k)}🔺 ${fmt(t)}\n${G.err?'❌'.repeat(Math.min(G.err,5))+' '+G.err+' hata':'✅ ilk denemede'} · ${G.hints?G.hints+' ipucu':'ipucusuz'}\n${SITE}`;
   setTimeout(()=>{if(!G||!G.done||G.c!==C)return;openSheet(`<div class="grab"></div><h3>dosya kapandı.</h3>
     <p>katil ${kn}: onu da kurbanı da hiçbir polis görmedi.</p>
     <div class="stats num"><div><b>${fmt(t)}</b>süre</div><div><b>${G.err}</b>hata</div><div><b>${G.hints}</b>ipucu</div></div>

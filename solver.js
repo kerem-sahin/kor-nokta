@@ -191,9 +191,20 @@
     return { ok, steps: log.filter(x => !x.silent).length, trials, sayim: cnt.sayim || 0, cnt, log };
   }
 
+  // cevap vaka dosyasında yok: çözücü kendisi bulur (üretici tahminsiz çözülebildiğini garanti eder)
+  function solve(c) {
+    if (c.police && c.killer != null) return c;
+    const m = build(c), s = fresh(m);
+    run(m, s, true, null);
+    c.police = m.cells.filter((k, a) => s.st[a] === 1).map(k => [Math.floor(k / c.N), k % c.N]);
+    c.killer = s.kz.indexOf(1);
+    return c;
+  }
+
   // ---------- oyuncu durumu ----------
   // ps: {police:Set(kare anahtarı), cross:Set(kare anahtarı), innocent:Set(şüpheli no), pick: şüpheli no | null}
   function hint(c, ps) {
+    solve(c);
     const m = build(c), sol = new Set(c.police.map(p => m.key(p[0], p[1])));
     // önce yanlışlar
     for (const k of ps.police) if (!sol.has(k)) {
@@ -279,7 +290,7 @@
     return { ok: true, msg: `Dosya kapandı. Katil ${L[pick]}: onu da kurbanı da hiçbir polis görmedi.` };
   }
 
-  const API = { L, cheb, build, grade, hint, check, sightOf };
+  const API = { L, cheb, build, grade, hint, check, sightOf, solve };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.KN = API;
 })(typeof window !== 'undefined' ? window : globalThis);
