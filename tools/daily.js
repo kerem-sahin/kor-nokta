@@ -12,8 +12,9 @@ const WEEK={
   4:{N:7,k:3,S:9, want:{tMax:1,stepsMin:7}},
   5:{N:8,k:3,S:11,want:{tMin:1,tMax:1,stepsMin:8}, inner:true},
   6:{N:8,k:4,S:12,want:{tMin:1,tMax:2,stepsMin:8}, inner:true},
-  0:{N:9,k:4,S:15,want:{tMin:2,tMax:3,stepsMin:11}, inner:true},
+  0:{N:8,k:4,S:13,want:{tMin:2,tMax:3,stepsMin:10}, inner:true}, // pazar: tahta büyümez, daha çok deneme ister (2026-12-03 kararı)
 };
+module.exports={WEEK};
 if(require.main===module){
   const [start,daysArg,seedArg,outArg]=process.argv.slice(2);
   const days=+daysArg||7,R=mulberry32(+seedArg||20261203);
