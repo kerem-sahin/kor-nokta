@@ -115,4 +115,4 @@ if(require.main===module){
   const ip=path.join(__dirname,'..','index.html');
   try{fs.writeFileSync(ip,fs.readFileSync(ip,'utf8').replace(/cases\.js\?v=[0-9a-z]+/,'cases.js?v='+v))}catch(e){}
 }
-module.exports={exact,quickCount};
+module.exports={exact,quickCount,tryCase,fits,mulberry32};

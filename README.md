@@ -17,9 +17,11 @@ polisleri yerleştir, katili bul.
 ## dosyalar
 
 - `index.html`: oyunun kendisi
-- `cases.js`: vakalar (otomatik üretildi)
+- `cases.js`: 14 eğitim ve dosya vakası (otomatik üretildi). cevaplar dosyada yok; oyun açılınca çözücü bulur.
+- `daily.js`: günün vakası, bir yıllık (otomatik üretildi). zorluk haftanın gününe göre: pazartesi kolay, pazar en zor. herkes aynı gün aynı vakayı oynar.
 - `solver.js`: çözücü, ipucu ve kontrol motoru (oyun ve üretici birlikte kullanır)
 - `tools/generate.js`: vaka üretici. her vakanın gerçek kurala göre tek çözümü olduğunu ve çözücünün tahmin etmeden bitirebildiğini kontrol eder; zorluğu deneme ve sayım adımlarıyla ölçer. `node tools/generate.js` ile yeniden üretilir.
+- `tools/daily.js`, `tools/daily-merge.js`: günlük vaka üretici. `node tools/daily.js 2026-12-03 365` ile üretilir; uzun üretimi parçalara bölüp `daily-merge.js` ile birleştirebilirsin.
 - `tools/serve.js`: yerel önizleme sunucusu (`node tools/serve.js`)
 
 deneme sürümü.
