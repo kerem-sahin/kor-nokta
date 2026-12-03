@@ -18,7 +18,7 @@ Bu dosya tasarım yenilemesinin durumunu ve kurallarını tutar. Web ve iOS ayn�
   - vurgu (kurban, katil, damga, büyük başlık kelimesi) riso turuncusu `#ff6c2f` (kontrast 2,3: **küçük yazıda kullanılmaz**)
   - küçük turuncu yazı (etiket, hata, süre) yanık turuncu `#b8431a` (kontrast 4,5)
   - uzun okunan yazı (paragraf) daha koyu yeşil `#2c4a3f`; ikincil yazı `#5b6f66`
-  - koyu tema (katalogda ilk taslak): zemin `#161e1a`, kart `#1e2823`, yeşil `#8cc0a7`, yazı krem `#e8e1cf`, turuncu `#ff7a40`, küçük turuncu `#ff9a6c`; üst üste baskı multiply yerine screen.
+  - koyu tema (B · is kâğıdı, Kerem seçti 3 Aralık): zemin `#1c1a17` (sıcak kömür), kart `#282521`, yeşil `#84b9a0`, yazı krem `#efe9da`, turuncu `#ff7a40`, küçük turuncu `#ff9a6c`; üst üste baskı multiply yerine screen.
 - **Paylaşım özeti:** emoji yok, yalnız yazı (index.html'de yapıldı, commit edilmedi).
 - **Düğmeler:** dokusuz, dolu zemin, net çerçeve, alt gölge, basınca çöker; pasifken kesik çerçeve (index.html'de yapıldı, commit edilmedi).
 
