@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>kör nokta · doku kataloğu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+/* Doku kataloğu: her parçanın son hali. Kurallar: docs/doku-kurallari.md
+   Bakılan şey dokulu, dokunulan şey net. Doku = tane.png maskesi, raster = raster-*.png maskesi. */
+:root{
+  --paper:#efe9da; --card:#f8f4ea; --ink:#407060; --text:#2c4a3f; --text-2:#5b6f66;
+  --line:color-mix(in srgb,#407060 24%,transparent); --orange:#ff6c2f; --orange-text:#b8431a;
+  --on-ink:#f8f4ea; --blend:multiply; --fiber:#407060;
+  --sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#161e1a; --card:#1e2823; --ink:#8cc0a7; --text:#e8e1cf; --text-2:#a9b3a9;
+  --line:color-mix(in srgb,#8cc0a7 22%,transparent); --orange:#ff7a40; --orange-text:#ff9a6c;
+  --on-ink:#161e1a; --blend:screen; --fiber:#e8e1cf; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#161e1a; --card:#1e2823; --ink:#8cc0a7; --text:#e8e1cf; --text-2:#a9b3a9;
+  --line:color-mix(in srgb,#8cc0a7 22%,transparent); --orange:#ff7a40; --orange-text:#ff9a6c;
+  --on-ink:#161e1a; --blend:screen; --fiber:#e8e1cf; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--text);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+main{max-width:720px;margin:0 auto;padding:24px 16px 80px}
+
+/* ---- doku araçları ---- */
+.tane{-webkit-mask-image:url(tane.png);mask-image:url(tane.png);-webkit-mask-size:256px;mask-size:256px}
+.tane-hafif{-webkit-mask-image:url(tane-hafif.png);mask-image:url(tane-hafif.png);-webkit-mask-size:256px;mask-size:256px}
+.raster30{-webkit-mask-image:url(raster-30.png);mask-image:url(raster-30.png);-webkit-mask-size:120px;mask-size:120px}
+.raster55{-webkit-mask-image:url(raster-55.png);mask-image:url(raster-55.png);-webkit-mask-size:120px;mask-size:120px}
+.over{mix-blend-mode:var(--blend)}
+
+/* ---- katalog iskeleti ---- */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.top h1{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.seg button{border:0;background:transparent;height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--text-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+section{padding:34px 0;border-top:1.5px solid var(--line)}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 18px}
+.lbl b{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange-text)}
+.lbl span{font-size:12.5px;color:var(--text-2);text-align:right}
+.note{margin:16px 0 0;font-size:13px;color:var(--text-2);max-width:56ch}
+.replay{border:0;background:none;padding:6px 0;font-size:12.5px;font-weight:600;color:var(--text-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+
+/* ---- 1. kâğıt ---- */
+.papers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.papers div{height:120px;border-radius:12px;border:1.5px solid var(--line);position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:10px 12px;font-size:12.5px;color:var(--text-2)}
+.papers .fiber::before{content:"";position:absolute;inset:0;background:var(--fiber);-webkit-mask-image:url(kagit.png);mask-image:url(kagit.png);-webkit-mask-size:128px;mask-size:128px;pointer-events:none}
+
+/* ---- 2. wordmark ---- */
+.wm{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.045em;line-height:1;color:var(--ink)}
+.wm .w{font-size:clamp(52px,15vw,84px)}
+.wm .d{width:.2em;height:.2em;font-size:clamp(52px,15vw,84px);border-radius:50%;background:var(--orange);transform:translate(2px,-1px)}
+.wm.small .w,.wm.small .d{font-size:26px}.wm.small{gap:5px}
+.wms{display:flex;flex-direction:column;gap:22px}
+
+/* ---- 3. başlık ---- */
+.hero{position:relative;font-weight:800;font-size:clamp(40px,11vw,60px);line-height:1.02;letter-spacing:-.04em;margin:0}
+.hero .g{color:var(--ink)}
+.hero .o{color:var(--orange);display:inline-block}
+.hero .kay{display:inline-block;transform:translate(1.5px,-1px)}
+.hero.play .kay{animation:reg .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes reg{from{transform:translate(9px,-6px);opacity:.0}60%{opacity:1}to{transform:translate(1.5px,-1px)}}
+.hero-p{margin:16px 0 0;max-width:34ch;font-size:15px;color:var(--text)}
+.shapes{display:inline-flex;gap:.12em;vertical-align:baseline}
+
+/* ---- 4. damga ---- */
+.stage{position:relative;height:200px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;overflow:hidden}
+.stamp{color:var(--orange);border:4px solid currentColor;border-radius:6px;padding:10px 16px 8px;font-weight:800;font-size:30px;letter-spacing:.06em;line-height:1;transform:rotate(-7deg);text-align:center}
+.stamp small{display:block;font-size:11px;letter-spacing:.2em;margin-top:6px;font-weight:700}
+.stamp.play{animation:stamp .34s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes stamp{0%{transform:rotate(-7deg) scale(1.7);opacity:0;filter:blur(3px)}55%{opacity:1;filter:blur(0)}100%{transform:rotate(-7deg) scale(1)}}
+.stage.thud{animation:thud .2s .2s ease-out}
+@keyframes thud{50%{transform:translateY(1.5px)}}
+
+/* ---- 5. illüstrasyon ---- */
+.cover{position:relative;height:240px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);overflow:hidden}
+.cover > *{position:absolute}
+.c-sq{width:120px;height:120px;left:14%;top:52px;background:var(--ink)}
+.c-tri{width:150px;height:130px;left:36%;top:70px;background:var(--orange);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.c-ci{width:96px;height:96px;right:12%;top:36px;border-radius:50%;background:var(--orange)}
+.c-sh{width:96px;height:96px;right:calc(12% - 14px);top:52px;border-radius:50%;background:var(--ink)}
+.c-cap{left:16px;bottom:12px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}
+
+/* ---- 6. vaka başlığı ---- */
+.case-no{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-text)}
+.case-t{margin:4px 0 0;font-weight:800;font-size:clamp(34px,9vw,46px);letter-spacing:-.035em;line-height:1.05;color:var(--ink)}
+.case-m{margin-top:8px;font-size:13.5px;color:var(--text-2)}
+
+/* ---- 7. tahta ---- */
+.board{--n:6;--c:min(54px,calc((100vw - 32px)/6));position:relative;width:calc(var(--c)*var(--n));height:calc(var(--c)*var(--n));margin:0 auto;border:2px solid var(--ink);border-radius:4px;background:var(--card)}
+.board .grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--line) 1.5px,transparent 1.5px);background-size:var(--c) var(--c);background-position:-1px -1px}
+.board .sight{position:absolute;background:var(--ink);opacity:.55;border-radius:2px}
+.board .cell{position:absolute;width:var(--c);height:var(--c);display:grid;place-items:center}
+.pc{width:52%;height:52%;background:var(--ink);border-radius:2px}
+.vc{width:50%;height:50%;border-radius:50%;background:var(--orange)}
+.su{width:60%;height:60%;position:relative;display:grid;place-items:center}
+.su svg{width:100%;height:100%;display:block;overflow:visible}
+.su polygon{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}
+.su.k polygon{fill:var(--orange);stroke:var(--orange)}
+.su.x{opacity:.45}
+.su.x::after{content:"";position:absolute;top:58%;left:50%;margin-left:-35%;width:70%;height:2px;background:var(--ink);transform:rotate(-35deg)}
+.board.play .pc{animation:drop .22s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes drop{from{transform:scale(.4);opacity:0}}
+.board.play .sight{animation:grow .3s .08s ease-out both}
+@keyframes grow{from{clip-path:inset(0 100% 0 0)}}
+.blegend{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:14px;font-size:12.5px;color:var(--text-2)}
+
+/* ---- 8. düğmeler (dokusuz) ---- */
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;font-weight:700;font-size:14.5px;color:var(--text);background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);box-shadow:0 2.5px 0 color-mix(in srgb,var(--ink) 30%,transparent);transition:transform .08s ease,box-shadow .08s ease}
+.btn:active{transform:translateY(2px);box-shadow:0 .5px 0 color-mix(in srgb,var(--ink) 30%,transparent)}
+.btn.ink{background:var(--ink);color:var(--on-ink);border-color:var(--ink);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 55%,#000)}
+.btn.ink:active{box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 55%,#000)}
+.btn.acc{background:var(--orange);color:#2b1307;border-color:var(--orange);box-shadow:0 3px 0 color-mix(in srgb,var(--orange) 55%,#000)}
+.btn:disabled{background:transparent;color:var(--text-2);border:1.5px dashed color-mix(in srgb,var(--ink) 40%,transparent);box-shadow:none;transform:none;cursor:default}
+.ic{width:46px;padding:0}
+
+/* ---- 9. okunan yazı ---- */
+.read p{margin:0 0 10px;max-width:56ch}
+.status{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text);margin-top:14px}
+.status i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-top:7px}
+.box{margin-top:14px;padding:13px 15px;border-radius:12px;font-size:14px;line-height:1.5}
+.box b{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.box.hint{border:1.5px dashed var(--ink);color:var(--text)}
+.box.hint b{color:var(--ink)}
+.box.err{background:color-mix(in srgb,var(--orange) 12%,var(--card));border:1.5px solid var(--orange-text);color:var(--text)}
+.box.err b{color:var(--orange-text)}
+.share{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-size:13.5px;white-space:pre-line;line-height:1.6}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>doku kataloğu</h1>
+    <div class="seg" role="group" aria-label="tema">
+      <button data-t="light">açık</button><button data-t="dark">koyu</button><button data-t="">sistem</button>
+    </div>
+  </div>
+
+  <section style="border-top:0;padding-top:0">
+    <div class="lbl"><b>1 · kâğıt</b><span>zemin düz kalır</span></div>
+    <div class="papers"><div>düz</div><div class="fiber">lif (çok hafif)</div></div>
+    <p class="note">Sayfanın tamamı soldaki gibi. Sağdaki lif dokusunu yalnız kart ve kapak gibi küçük alanlarda kullanmayı düşünüyoruz; seçim senin.</p>
+  </section>
+
+  <section>
+    <div class="lbl"><b>2 · logo</b><span>tane + kayık turuncu nokta</span></div>
+    <div class="wms">
+      <div class="wm"><span class="w tane">kör</span><span class="d tane over"></span><span class="w tane" style="-webkit-mask-position:80px 40px;mask-position:80px 40px">nokta</span></div>
+      <div class="wm small"><span class="w">kör</span><span class="d"></span><span class="w">nokta</span></div>
+    </div>
+    <p class="note">Büyük logo dokulu, üst çubuktaki küçük logo dokusuz: küçük boyda tane kir gibi görünür.</p>
+  </section>
+
+  <section>
+    <div class="lbl"><b>3 · ana sayfa başlığı</b><button class="replay" data-play="hero">tekrar oynat</button></div>
+    <h2 class="hero" id="hero"><span class="g tane">kimse görmedi.</span><br><span class="kay"><span class="o tane over" style="-webkit-mask-position:30px 90px;mask-position:30px 90px">katili</span></span> <span class="g tane" style="-webkit-mask-position:140px 10px;mask-position:140px 10px">bul.</span></h2>
+    <p class="hero-p">Polisleri yerleştir, kimin görülmediğini bul. Başlık dokulu, bu paragraf dokusuz.</p>
+    <p class="note">Turuncu kelime yeşilden 1,5 px kayık durur (riso baskıda iki renk kalıbının tam oturmaması). Sayfa açılırken kayık başlar, yerine oturur.</p>
+  </section>
+
+  <section>
+    <div class="lbl"><b>4 · damga</b><button class="replay" data-play="stamp">tekrar bas</button></div>
+    <div class="stage" id="stage"><div class="stamp tane" id="stamp">DOSYA KAPANDI<small>VAKA 03 · 2:41</small></div></div>
+    <p class="note">Bitişte damga basılır, sahne hafifçe sarsılır. Damga tahtanın üstünde kalır; alt sayfa damganın arkasını kapatmaz.</p>
+  </section>
+
+  <section>
+    <div class="lbl"><b>5 · illüstrasyon</b><span>raster + üst üste baskı</span></div>
+    <div class="cover">
+      <div class="c-sq tane"></div>
+      <div class="c-tri raster55 over"></div>
+      <div class="c-sh raster30"></div>
+      <div class="c-ci tane over"></div>
+      <div class="c-cap">vaka kapağı · örnek</div>
+    </div>
+    <p class="note">Açık tonlar şeffaflıkla değil nokta deseniyle yapılır. Renkler üst üste binince üçüncü bir renk çıkar (riso'nun asıl güzelliği). Yalnız kapak ve tanıtım görsellerinde.</p>
+  </section>
+
+  <section>
+    <div class="lbl"><b>6 · vaka başlığı</b><span>büyük boyda dokulu</span></div>
+    <div class="case-no">vaka 03 · 6×6</div>
+    <h3 class="case-t tane">ara sokak</h3>
+    <div class="case-m">2 polis · 7 şüpheli · zorluk ●●○</div>
+  </section>
+
+  <section>
+    <div class="lbl"><b>7 · tahta</b><button class="replay" data-play="board">tekrar oynat</button></div>
+    <div class="board" id="board"><div class="grid"></div></div>
+    <div class="blegend"><span>■ polis</span><span>▲ şüpheli</span><span>● kurban</span><span>soluk ▲ masum notu</span><span>turuncu ▲ seçilen katil</span></div>
+    <p class="note">Tahta en sakin yer: ızgara ve görüş çizgileri temiz, yalnız polis ve kurbanda çok hafif tane. Polis konunca küçük bir düşme, görüş çizgisi soldan sağa uzar.</p>
+  </section>
+
+  <section>
+    <div class="lbl"><b>8 · düğmeler</b><span>dokusuz, basınca çöker</span></div>
+    <div class="btns">
+      <button class="btn ink">kontrol et</button>
+      <button class="btn">ipucu</button>
+      <button class="btn acc">günün vakası</button>
+      <button class="btn" disabled>kontrol et</button>
+      <button class="btn ic" aria-label="geri al"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5 3.5 8.5 7 12"/><path d="M4 8.5h7.5a4.5 4.5 0 0 1 0 9H9"/></svg></button>
+    </div>
+    <p class="note">Turuncu dolu düğme tek: sayfada en önemli eylem (ana sayfada "günün vakası"). Pasif düğme kesik çerçeveli, dikkat çekmez.</p>
+  </section>
+
+  <section class="read">
+    <div class="lbl"><b>9 · okunan yazı</b><span>hiçbir yerde doku yok</span></div>
+    <p>Polisler satır ve sütun boyunca görür; görüş ilk kişide durur. Katil dışındaki her şüpheliyi en az bir polis gördü. Katili ve kurbanı kimse görmedi.</p>
+    <div class="status"><i></i><span>2 polisten 1'i yerleşti. C şüphelisini kimse görmüyor.</span></div>
+    <div class="box hint"><b>ipucu · buraya bak</b>D'yi yalnız üst satırdaki bir polis görebilir.</div>
+    <div class="box err"><b>bu yanlış</b>Bir polis D şüphelisini görüyor. Katili kimse görmedi.</div>
+    <div class="share">kör nokta · vaka 03 «ara sokak»
+katil bulundu · 2:41
+ilk denemede · ipucusuz · zorluk ●●○
+kerem-sahin.github.io/kor-nokta</div>
+    <p class="note">İpucu kesik yeşil çerçeve ("buraya bak"), hata dolu turuncu kutu ("bu yanlış"): ikisi artık karışmaz.</p>
+  </section>
+</main>
+<script>
+// tema
+const R=document.documentElement,segs=[...document.querySelectorAll('.seg button')];
+function theme(t){t?R.setAttribute('data-theme',t):R.removeAttribute('data-theme');segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));try{localStorage.setItem('kn-doku-t',t)}catch(e){}}
+segs.forEach(b=>b.onclick=()=>theme(b.dataset.t));
+let saved='';try{saved=localStorage.getItem('kn-doku-t')||''}catch(e){}theme(saved);
+
+// örnek tahta: 6×6. P polis, S şüpheli, V kurban, K seçilen katil, X masum notu
+const B=['.S..S.','.P..XS','......','S...P.','..KV..','.S....'];
+const board=document.getElementById('board'),n=6,who=(r,c)=>B[r]&&B[r][c]&&B[r][c]!=='.'?B[r][c]:null;
+function cellPx(){return board.clientWidth/n}
+function draw(){
+  board.querySelectorAll('.sight,.cell').forEach(e=>e.remove());
+  const c=cellPx();
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++){
+    if(B[r][k]!=='P')continue;
+    for(const[dr,dk]of[[0,1],[0,-1],[1,0],[-1,0]]){
+      let rr=r+dr,kk=k+dk,steps=0;
+      while(rr>=0&&rr<n&&kk>=0&&kk<n&&!who(rr,kk)){rr+=dr;kk+=dk;steps++}
+      const hit=rr>=0&&rr<n&&kk>=0&&kk<n;
+      const L=hit?(steps+.5)*c-c*.26:(steps+.5)*c-c*.26-1; // kişinin hücre kenarında ya da tahta kenarında durur
+      if(L<=0)continue;
+      const s=document.createElement('div');s.className='sight';const t=3;
+      if(dr===0){s.style.height=t+'px';s.style.top=((r+.5)*c-t/2)+'px';s.style.width=L+'px';s.style.left=(dk>0?(k+.5)*c+c*.26:(k+.5)*c-c*.26-L)+'px';if(dk<0)s.style.transformOrigin='right';}
+      else{s.style.width=t+'px';s.style.left=((k+.5)*c-t/2)+'px';s.style.height=L+'px';s.style.top=(dr>0?(r+.5)*c+c*.26:(r+.5)*c-c*.26-L)+'px';}
+      board.appendChild(s);
+    }
+  }
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++){
+    const w=who(r,k);if(!w)continue;
+    const d=document.createElement('div');d.className='cell';d.style.left=k*c+'px';d.style.top=r*c+'px';
+    if(w==='P')d.innerHTML='<div class="pc tane-hafif" style="-webkit-mask-position:'+(r*37)+'px '+(k*53)+'px;mask-position:'+(r*37)+'px '+(k*53)+'px"></div>';
+    else if(w==='V')d.innerHTML='<div class="vc tane-hafif"></div>';
+    else d.innerHTML='<div class="su'+(w==='K'?' k':w==='X'?' x':'')+'"><svg viewBox="0 0 20 18"><polygon points="10,1.5 18.5,16.5 1.5,16.5"/></svg></div>';
+    board.appendChild(d);
+  }
+}
+draw();addEventListener('resize',draw);
+
+// hareketler
+function play(id){
+  const el={hero:'hero',stamp:'stamp',board:'board'}[id];const e=document.getElementById(el);
+  e.classList.remove('play');void e.offsetWidth;e.classList.add('play');
+  if(id==='stamp'){const s=document.getElementById('stage');s.classList.remove('thud');void s.offsetWidth;s.classList.add('thud')}
+}
+document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play));
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){play(x.target.dataset.auto);io.unobserve(x.target)}}),{threshold:.6});
+[['hero','hero'],['stage','stamp'],['board','board']].forEach(([id,a])=>{const e=document.getElementById(id);e.dataset.auto=a;io.observe(e)});
+</script>
+</body>
+</html>
