@@ -32,11 +32,13 @@ Bu dosyayı okuyan Claude oturumu için yazıldı. Önceki konuşmayı görmüyo
 | `tools/generate.js`, `tools/daily.js` | Node ile vaka üretici; tek çözümü kesin kontrolle doğrular | Aynen kalır, içerik buradan üretilir |
 | `index.html` | Web oyunu: arayüz, ipucu akışı, paylaşım metni, seri | Tasarım ve metin kaynağı |
 
-Tasarım dili: "dedektif defteri".
-- Açık kâğıt zemin `#eceee9`, mürekkep `#17191c`, kırmızı `#cf3a2b`.
-- Karanlık tema: `#121417` zemin, `#ff6553` kırmızı.
-- Yazı tipi Schibsted Grotesk; wordmark "kör • nokta", ortasında kırmızı nokta.
-- Arayüz metinleri küçük harf ve Türkçe.
+Tasarım dili: **riso baskı** (3 Aralık 2026'da yenilendi, canlıda). Kurallar: `docs/doku-kurallari.md`. Renklerin kaynağı `index.html`'in başındaki CSS token'ları; iOS'ta Asset Catalog renk çiftleri olarak aynen kullanılır.
+- Açık: kâğıt `#efe9da`, kâğıt-2 `#e7e0cc`, kart `#f8f4ea`, yazı `#2c4a3f`, ikincil yazı `#4a6158`, kurşun `#7b877f`, çizgi `#cfcdb9`, şekil yeşili `#407060`, riso turuncusu `#ff6c2f` (yalnız büyük dolgu), küçük turuncu yazı `#b8431a`.
+- Koyu ("is kâğıdı"): kâğıt `#1c1a17`, kâğıt-2 `#23201c`, kart `#282521`, yazı `#efe9da`, ikincil `#c8c2b1`, kurşun `#8f897c`, çizgi `#38342d`, yeşil `#84b9a0`, turuncu `#ff7a40`, küçük turuncu `#ff9a6c`.
+- Doku: `doku/tane.png` ve `doku/tane-hafif.png` alfa maskeleri. Ana sayfa başlığında, vaka başlığında, damgada ve tahtadaki dolu taşlarda var; okunan yazıda ve dokunulan şeyde (düğme, sekme) yok. Kural: "bakılan şey dokulu, dokunulan şey net".
+- Yazı tipi Schibsted Grotesk (pakete gömülür, OFL); wordmark "kör • nokta", ortasında turuncu nokta.
+- Arayüz metinleri küçük harf ve Türkçe. Paylaşım özeti emojisiz (zorluk ●●○ biçiminde).
+- Web tasarımı Kerem tarafından onaylandı ve donduruldu. iOS onu birebir izler; tasarımı yeniden tartışma.
 
 ## 3. Ürün kararları (Kerem'le konuşuldu)
 
@@ -78,7 +80,7 @@ Tasarım dili: "dedektif defteri".
 - Üst bilgi satırı: vaka adı, N×N, k polis, süre (süre "dosyayı aç" ile başlar).
 - "kontrol et": yanlışta hangi kuralın bozulduğunu söyler (`check` metinleri web'dekiyle aynı).
 - İpucu: iki seviye, sınırsız ama sayılır; vurgu bir sonraki hamleye kadar kalır.
-- Çözünce "dosya kapandı" damgası, istatistik, paylaşım metni. Paylaşım biçimi web'deki emoji özetiyle aynı, cevap vermez.
+- Çözünce "dosya kapandı" damgası, istatistik, paylaşım metni. Paylaşım metni web'dekiyle aynı (emojisiz), cevap vermez.
 - Erişilebilirlik:
   - VoiceOver her kare için "satır 3, sütun 5, şüpheli B, görüldü" gibi okusun.
   - Dynamic Type desteği olsun.
@@ -87,7 +89,7 @@ Tasarım dili: "dedektif defteri".
 ### Aşama 3: Ana sayfa ve içerik
 - Ana sayfada şunlar olsun:
   - kendini oynayan kısa tanıtım tahtası (web'deki 4 adım);
-  - günün vakası kartı (tarih, zorluk noktaları, 🔥 seri);
+  - günün vakası kartı (tarih, zorluk noktaları, seri);
   - vaka listesi (✓ ve zorluk noktaları).
 - İlk açılışta "nasıl oynanır" ekranı: 3 kural, her biri mini tahtayla.
 - **Günün vakası:**
