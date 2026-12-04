@@ -24,4 +24,4 @@ polisleri yerleştir, katili bul.
 - `tools/daily.js`, `tools/daily-merge.js`: günlük vaka üretici. `node tools/daily.js 2026-12-03 365` ile üretilir; uzun üretimi parçalara bölüp `daily-merge.js` ile birleştirebilirsin.
 - `tools/serve.js`: yerel önizleme sunucusu (`node tools/serve.js`)
 
-deneme sürümü.
+iOS sürümü App Store incelemesinde.
