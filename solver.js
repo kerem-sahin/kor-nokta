@@ -143,7 +143,7 @@
       if (s.st[a] !== 0) continue;
       const t = clone(s); t.st[a] = 1; const r = run(m, t, false);
       if (r.bad) return { kind: 'varsayim', st: { [a]: -1 }, cells: [a],
-        short: 'Bu kareye polis koyarsan ne olur?',
+        short: 'Bu karede polis olamaz. Nedenini bulabilir misin?',
         long: `Bu kareye polis koyarsan ${r.why}. Demek ki burada polis yok.` };
     }
     for (const i of m.cand) {
@@ -153,6 +153,10 @@
         short: `${L[i]} katil olabilir mi?`,
         long: `${L[i]} katil olsaydı ${r.why}. Demek ki ${L[i]} katil değil, onu bir polis görmüş.` };
     }
+    return mustBePolice(m, s);
+  }
+  // boş bırakılınca çelişki çıkan kare: polis kesin orada
+  function mustBePolice(m, s) {
     for (let a = 0; a < s.st.length; a++) {
       if (s.st[a] !== 0) continue;
       const t = clone(s); t.st[a] = -1; const r = run(m, t, false);
@@ -230,7 +234,8 @@
     for (const k of ps.cross) if (m.idx.has(k)) s.st[m.idx.get(k)] = -1;
     const chain = [];
     for (let guard = 0; guard < 500; guard++) {
-      const step = nextStep(m, s, true);
+      // varsayım gerekiyorsa önce polisin kesin olduğu kareyi göster, polis olamayacak kareyi sonra
+      const step = nextStep(m, s, false) || mustBePolice(m, s) || nextStep(m, s, true);
       if (!step || step.bad) break;
       apply(s, step);
       if (step.silent) continue;
