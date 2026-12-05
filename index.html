@@ -86,6 +86,7 @@ h1,h2,h3{text-wrap:balance}
 .tile .l{font-size:13.5px;font-weight:600;margin-top:2px}
 .tile .s{margin-top:auto;padding-top:10px;font-size:12.5px;color:var(--ink-2)}
 .tile .ok{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:6px}
+.grp+.grp{margin-top:30px}
 .foot{margin:30px 0 0;font-size:12.5px;color:var(--pencil)}
 
 /* profil */
@@ -233,9 +234,7 @@ h1,h2,h3{text-wrap:balance}
       <div class="cta"><button class="btn" type="button" id="ctaStart"></button><button class="btn" type="button" id="ctaHow">nasıl oynanır</button></div>
     </div>
     <div class="files">
-      <div class="fhead"><h2>vaka dosyaları</h2><span class="num" id="listLabel"></span></div>
-      <div class="bar" aria-hidden="true"><i id="listBar"></i></div>
-      <ul class="tiles" id="caseList"></ul>
+      <div id="caseList"></div>
       <p class="foot">her vakanın tek bir çözümü var ve tahmin etmeden, yalnızca mantıkla çözülür.</p>
     </div>
   </section>
@@ -293,12 +292,15 @@ h1,h2,h3{text-wrap:balance}
 
 <script src="solver.js?v=6"></script>
 <script src="cases.js?v=87bf0459"></script>
+<script src="devriye.js?v=1"></script>
 <script src="daily.js?v=23ae0af7"></script>
 <script>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
-const CASES=window.KN_CASES||[];
+// dosyalar: web'in 14 vakası ve uygulamadaki ücretsiz devriye paketi; sıra tek liste gibi sürer
+const GROUPS=[['ilk dosyalar',window.KN_CASES||[]],['devriye',window.KN_MORE||[]]].filter(g=>g[1].length);
+const CASES=GROUPS.flatMap(g=>g[1]);
 const KN=window.KN;
 const L=KN.L;
 const SITE=/^https?:/.test(location.protocol)?location.origin+location.pathname:'kerem-sahin.github.io/kor-nokta/';
@@ -438,16 +440,20 @@ function renderHome(){
     const note=sr>1||(sr&&!done)?`${sr} gündür üst üste${done?' · yarın yeni vaka':' · bugünkünü çöz, seri sürsün'}`:done?'bugünün dosyası kapandı · yarın yeni vaka':solvedCount()<3?'yeni misin? önce ilk dosyaları oyna.':'';
     card.innerHTML=`<span><span class="k">günün vakası</span><span class="t">${tc.title}</span>${tc.N}×${tc.N} · ${tc.k} polis · ${tc.S.length} şüpheli</span><span class="go num"><span class="dot">${ico(done?'ok':'go')}</span>${done?fmt(st.time):''}</span>${note?`<span class="sr">${note}</span>`:''}`;
   }
-  $('#caseList').innerHTML=CASES.map((c,i)=>{
-    const st=store[c.no],done=st&&st.done;
-    return `<li><button class="tile" type="button" data-i="${i}"><span class="t">${c.title}<i class="num">${pad(c.no)}</i></span><span class="l">${c.intro?'giriş':LVL[caseLvl(c)]}</span><span class="s num">${done?`<span class="ok"></span>kapandı · ${fmt(st.time)}`:`${c.N}×${c.N} · ${c.k} polis`}</span></button></li>`;
+  let at=0;
+  const isDone=c=>store[c.no]&&store[c.no].done;
+  $('#caseList').innerHTML=GROUPS.map(([name,cs])=>{
+    const n=cs.filter(isDone).length,from=at;at+=cs.length;
+    return `<section class="grp"><div class="fhead"><h2>${name}</h2><span class="num">${n===cs.length?'hepsi kapandı':n?`${n}/${cs.length} kapandı`:`${cs.length} vaka`}</span></div><div class="bar" aria-hidden="true"><i style="width:${n/cs.length*100}%"></i></div><ul class="tiles">${cs.map((c,j)=>tile(c,from+j)).join('')}</ul></section>`;
   }).join('');
-  const nd=CASES.filter(c=>store[c.no]&&store[c.no].done).length;
-  $('#listLabel').textContent=nd===CASES.length?'hepsi kapandı':nd?`${nd}/${CASES.length} kapandı`:`${CASES.length} vaka`;
-  $('#listBar').style.width=nd/CASES.length*100+'%';
+  const nd=CASES.filter(isDone).length;
   $('#ctaStart').textContent=nd||half()?'kaldığın yerden devam':'ilk vakayı aç';
   $('#ctaStart').hidden=nd===CASES.length&&!half();
   $('#ctaHow').hidden=nd>0; // alışınca yalnızca profilde durur
+}
+function tile(c,i){
+    const st=store[c.no],done=st&&st.done;
+    return `<li><button class="tile" type="button" data-i="${i}"><span class="t">${c.title}<i class="num">${pad(c.no)}</i></span><span class="l">${c.intro?'giriş':LVL[caseLvl(c)]}</span><span class="s num">${done?`<span class="ok"></span>kapandı · ${fmt(st.time)}`:`${c.N}×${c.N} · ${c.k} polis`}</span></button></li>`;
 }
 
 /* ---------- profil ---------- */
