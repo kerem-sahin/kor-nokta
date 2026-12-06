@@ -4,12 +4,15 @@
 //     (şüpheli, kurban ya da başka bir polis).
 //  2) Tahtada k polis vardı, yerleri bilinmiyor. Katil dışındaki her şüpheliyi en az bir polis gördü.
 //  3) Katili de kurbanı da hiçbir polis görmedi. Katil kurbanın hemen yanındadır (çapraz dahil).
-// Vaka: {N, k, S:[[r,c]..], V:[r,c], police:[[r,c]..], killer}
+// Şefli vaka (c.chief): bütün polisler şef, 8 yöne bakar (satır, sütun ve iki çapraz).
+// Vaka: {N, k, S:[[r,c]..], V:[r,c], police:[[r,c]..], killer, chief?}
 // Çıkarım modeli polisleri görüş engeli saymaz (basitleştirme); tek çözüm üreticide gerçek kuralla doğrulanır.
 (function (root) {
   'use strict';
   const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const D8 = D4.concat([[1, 1], [1, -1], [-1, 1], [-1, -1]]);
+  const dirs = c => c.chief ? D8 : D4;
   const cheb = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
 
   // ---------- tahta modeli ----------
@@ -18,10 +21,10 @@
     const person = new Map();
     c.S.forEach((s, i) => person.set(key(s[0], s[1]), { t: 's', i }));
     person.set(key(c.V[0], c.V[1]), { t: 'v' });
-    // bir kişiden 4 yöne, ilk kişiye kadar uzanan boş kareler
+    // bir kişiden 4 yöne (şefli vakada 8 yöne), ilk kişiye kadar uzanan boş kareler
     const line = p => {
       const out = [];
-      for (const [dr, dc] of D4) {
+      for (const [dr, dc] of dirs(c)) {
         let r = p[0] + dr, q = p[1] + dc;
         while (r >= 0 && q >= 0 && r < N && q < N && !person.has(key(r, q))) { out.push(key(r, q)); r += dr; q += dc; }
       }
@@ -42,8 +45,10 @@
   }
   const clone = s => ({ st: s.st.slice(), kz: s.kz.slice() });
   const seen = (m, s, i) => m.seers[i].some(a => s.st[a] === 1);
-  const acc = i => L[i] + (/[AI]/.test(L[i]) ? "'yı" : "'yi");
-  const gen = i => L[i] + (/[AI]/.test(L[i]) ? "'nın" : "'nin");
+  // harf okunuşuna göre ek: A/I/K (ka) -> ı, O/U -> u, Q (kü) -> ü, öbürleri (be, ce, ...) -> i
+  const vow = i => /[AIK]/.test(L[i]) ? 'ı' : /[OU]/.test(L[i]) ? 'u' : L[i] === 'Q' ? 'ü' : 'i';
+  const acc = i => L[i] + "'y" + vow(i);
+  const gen = i => L[i] + "'n" + vow(i) + 'n';
   const names = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ve ' + a[a.length - 1];
 
   // tek bir çıkarım adımı bul (öncelik sırasıyla). Döner: null (adım yok) | {bad:true, why} | adım
@@ -86,7 +91,7 @@
         const st = {}; z.forEach(a => st[a] = -1);
         return { kind: 'katilhatti', st, sus: [i], cells: z,
           short: `${L[i]} katil. Onu kim görebilirdi?`,
-          long: `Katili kimse görmedi. ${gen(i)} satırında ve sütununda, araya kimse girmeden uzanan karelere polis konamaz.` };
+          long: `Katili kimse görmedi. ${gen(i)} satırında${m.c.chief ? ', sütununda ve çaprazlarında' : ' ve sütununda'}, araya kimse girmeden uzanan karelere polis konamaz.` };
       }
     }
 
@@ -94,7 +99,7 @@
     if (rem === 0) {
       const z = s.st.map((v, a) => v === 0 ? a : -1).filter(a => a >= 0);
       if (z.length) { const st = {}; z.forEach(a => st[a] = -1);
-        return { kind: 'dolu', st, cells: z, short: 'Kaç polis kaldı?', long: 'Bütün polisler yerinde. Başka kareye polis konamaz.' }; }
+        return { kind: 'dolu', st, cells: z, short: 'Elinde polis kaldı mı? Bir say.', long: 'Bütün polisler yerinde. Başka kareye polis konamaz.' }; }
     }
 
     // R4: görülmesi gereken şüpheliyi tek kare görebiliyor
@@ -130,7 +135,7 @@
         if (z.length) { const st = {}; z.forEach(a => st[a] = -1);
           const ns = pack.map(n => L[n.i]);
           return { kind: 'sayim', st, cells: z, sus: pack.map(n => n.i),
-            short: pack.length === 1 ? `Kaç polis kaldı? ${acc(pack[0].i)} kim görebilir?` : `${names(ns)}: bunları görecek polisleri say.`,
+            short: pack.length === 1 ? `Kaç polis kaldı? ${acc(pack[0].i)} kim görebilir?` : `${ns.slice(0, -1).join(', ')} ve ${acc(pack[pack.length - 1].i)} ayrı ayrı polisler görmeli. Elinde kaç polis kaldı?`,
             long: pack.length === 1
               ? `${acc(pack[0].i)} bir polis görmüş olmalı ve elinde tek polis kaldı. o polis ${acc(pack[0].i)} görebilecek karelerden birinde; başka kareye polis konamaz.`
               : `${names(ns)} birbirinden uzak: her biri ayrı bir polis istiyor ve elinde tam ${rem} polis kaldı. Polislerin hepsi bunları görecek karelere gidecek; başka kareye polis konamaz.` }; }
@@ -267,7 +272,7 @@
     const res = [];
     for (const k of policeKeys) {
       const r0 = Math.floor(k / N), c0 = k % N, rays = [];
-      for (const [dr, dc] of D4) {
+      for (const [dr, dc] of dirs(c)) {
         let r = r0 + dr, q = c0 + dc;
         while (r >= 0 && q >= 0 && r < N && q < N && !at(r * N + q)) { r += dr; q += dc; }
         const inside = r >= 0 && q >= 0 && r < N && q < N;
@@ -295,7 +300,7 @@
     return { ok: true, msg: `Dosya kapandı. Katil ${L[pick]}: onu da kurbanı da hiçbir polis görmedi.` };
   }
 
-  const API = { L, cheb, build, grade, hint, check, sightOf, solve };
+  const API = { L, cheb, D4, D8, build, grade, hint, check, sightOf, solve };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.KN = API;
 })(typeof window !== 'undefined' ? window : globalThis);
