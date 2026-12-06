@@ -1,12 +1,12 @@
 // kör nokta: "duvarlar" vakaları (duvar görüşü keser, duvara polis konamaz). Web'de tadım grubu.
 // Ölçü (deney): tahtanın ~%10'u duvar; polis başına 2,5–3 şüpheli. Duvarsız hâlinde tek çözümü olmayan vakalar seçilir,
 // yani duvar çözüm için gerçekten gerekir.
-// Kullanım: node tools/generate-duvar.js [tohum]  ->  duvarlar.js
+// Kullanım: node tools/generate-duvar.js [tohum] [yalnız şu sıralar, örn. 2]  ->  duvarlar.js
 const fs=require('fs'),path=require('path');
 const {tryCase,fits,exact,mulberry32}=require('./generate.js');
 const SPECS=[
   {title:'çıkmaz sokak',  N:6,k:2,S:5, W:3, want:{tMax:0,stepsMin:4}},
-  {title:'duvar dibi',    N:6,k:2,S:6, W:4, want:{tMax:0,stepsMin:5}},
+  {title:'duvar dibi',    N:7,k:3,S:8, W:5, want:{tMax:0,stepsMin:8,sayimMin:3}}, // ısınma tek vaka: 54 düşündürsün
   {title:'arka avlu',     N:7,k:3,S:8, W:5, want:{tMax:0,stepsMin:6}, inner:true},
   {title:'dar geçit',     N:7,k:3,S:8, W:5, want:{tMax:1,sayimMin:1,stepsMin:6}, inner:true},
   {title:'eski han',      N:7,k:4,S:10,W:5, want:{tMax:1,stepsMin:7}, inner:true},
@@ -15,8 +15,11 @@ const SPECS=[
   {title:'surlar',        N:8,k:5,S:13,W:6, want:{tMin:1,tMax:3,stepsMin:9}, inner:true},
 ];
 const seed=+(process.argv[2]||20261207),R=mulberry32(seed),FIRST=53;
+const only=process.argv[3]?process.argv[3].split(',').map(Number):null;
+const prev=(()=>{try{const w={};new Function('window',fs.readFileSync(path.join(__dirname,'..','duvarlar.js'),'utf8'))(w);return w.KN_DUV||[]}catch(e){return[]}})();
 const out=[];
-SPECS.forEach(spec=>{
+SPECS.forEach((spec,i)=>{
+  if(only&&!only.includes(i+1)&&prev[i]){out.push(prev[i]);return}
   let best=null;const t0=Date.now();
   while(Date.now()-t0<150000){
     const r=tryCase(R,spec);if(!r||!fits(r.g,spec.want))continue;
