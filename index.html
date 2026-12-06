@@ -189,7 +189,7 @@ h1,h2,h3{text-wrap:balance}
 
 .stamp{transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,1.4,.4,1) .15s both,stampfade .7s ease 2.4s forwards}
 @keyframes stamp{from{opacity:0;transform:rotate(-9deg) scale(1.9)}to{opacity:1;transform:rotate(-9deg) scale(1)}}
-@keyframes stampfade{to{opacity:.14}}
+@keyframes stampfade{to{opacity:1}}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 @keyframes fade{from{opacity:0}}
 
@@ -412,7 +412,7 @@ function boardSVG(c,o){
   h+=`<rect x="1.5" y="1.5" width="${S-3}" height="${S-3}" rx="6" style="fill:none;stroke:var(--g);stroke-width:3"/>`;
   if(o.done){
     const sy=c.V[0]<N/2?S*.74:S*.26;
-    h+=`<g class="stamp"><g transform="translate(${S/2} ${sy})"><rect x="-${S*.36}" y="-${S*.085}" width="${S*.72}" height="${S*.17}" rx="10" style="fill:var(--card);fill-opacity:.85"/><g mask="url(#${id}t)" transform="translate(${-S/2} ${-sy})"><g transform="translate(${S/2} ${sy})"><rect x="-${S*.36}" y="-${S*.085}" width="${S*.72}" height="${S*.17}" rx="10" style="fill:none;stroke:var(--acc);stroke-width:6"/><rect x="-${S*.36-9}" y="-${S*.085-9}" width="${S*.72-18}" height="${S*.17-18}" rx="5" style="fill:none;stroke:var(--acc);stroke-width:2.5"/><text y="${S*.032}" text-anchor="middle" style="font:700 ${S*.07}px var(--sans);letter-spacing:.12em;fill:var(--acc)">DOSYA KAPANDI</text></g></g></g></g>`;
+    h+=`<g class="stamp"><g transform="translate(${S/2} ${sy})"><rect x="-${S*.36}" y="-${S*.085}" width="${S*.72}" height="${S*.17}" rx="10" style="fill:var(--card);fill-opacity:.85"/><g style="opacity:.85"><rect x="-${S*.36}" y="-${S*.085}" width="${S*.72}" height="${S*.17}" rx="10" style="fill:none;stroke:var(--acc);stroke-width:6"/><rect x="-${S*.36-9}" y="-${S*.085-9}" width="${S*.72-18}" height="${S*.17-18}" rx="5" style="fill:none;stroke:var(--acc);stroke-width:2.5"/><text y="${S*.032}" text-anchor="middle" style="font:700 ${S*.07}px var(--sans);letter-spacing:.12em;fill:var(--acc)">DOSYA KAPANDI</text></g><g mask="url(#${id}t)" transform="translate(${-S/2} ${-sy})"><g transform="translate(${S/2} ${sy})"><rect x="-${S*.36}" y="-${S*.085}" width="${S*.72}" height="${S*.17}" rx="10" style="fill:none;stroke:var(--acc);stroke-width:6"/><rect x="-${S*.36-9}" y="-${S*.085-9}" width="${S*.72-18}" height="${S*.17-18}" rx="5" style="fill:none;stroke:var(--acc);stroke-width:2.5"/><text y="${S*.032}" text-anchor="middle" style="font:700 ${S*.07}px var(--sans);letter-spacing:.12em;fill:var(--acc)">DOSYA KAPANDI</text></g></g></g></g>`;
   }
   return `<svg viewBox="-2 -2 ${S+4} ${S+4}" xmlns="http://www.w3.org/2000/svg">${h}</svg>`;
 }
