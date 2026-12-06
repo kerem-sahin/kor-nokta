@@ -322,13 +322,14 @@ h1,h2,h3{text-wrap:balance}
 <script src="cases.js?v=87bf0459"></script>
 <script src="devriye.js?v=2"></script>
 <script src="sefler.js?v=1"></script>
+<script src="duvarlar.js?v=1"></script>
 <script src="daily.js?v=23ae0af7"></script>
 <script>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
 // dosyalar: web'in 14 vakası ve uygulamadaki ücretsiz devriye paketi; sıra tek liste gibi sürer
-const GROUPS=[['ilk dosyalar',window.KN_CASES||[]],['devriye',window.KN_MORE||[]],['şefler',window.KN_SEF||[]]].filter(g=>g[1].length);
+const GROUPS=[['ilk dosyalar',window.KN_CASES||[]],['devriye',window.KN_MORE||[]],['şefler',window.KN_SEF||[]],['duvarlar',window.KN_DUV||[]]].filter(g=>g[1].length);
 const CASES=GROUPS.flatMap(g=>g[1]);
 const KN=window.KN;
 const L=KN.L;
@@ -378,6 +379,8 @@ const P={
   // şef: 45° çevrilmiş kare; şekli çapraz bakışı anlatıyor
   chief:(x,y,z=33)=>`<path d="M${x} ${y-z} L${x+z} ${y} L${x} ${y+z} L${x-z} ${y}Z" style="fill:var(--g);stroke:var(--g);stroke-width:4;stroke-linejoin:round"/>`,
   sightD:(x,y)=>`<line x1="${x-26}" y1="${y+26}" x2="${x+26}" y2="${y-26}" style="stroke:var(--g);stroke-width:8;stroke-linecap:round;opacity:.55"/>`,
+  // duvar: taranmış blok; görüşü keser, üstüne polis konmaz
+  wall:(x,y,z=46)=>`<rect x="${x-z}" y="${y-z}" width="${2*z}" height="${2*z}" rx="5" style="fill:var(--paper-2);stroke:var(--pencil);stroke-width:3"/><path d="M${x-z} ${y}L${x} ${y-z}M${x-z} ${y+z}L${x+z} ${y-z}M${x} ${y+z}L${x+z} ${y}" style="stroke:var(--pencil);stroke-width:3;stroke-linecap:round;opacity:.75"/>`,
   victim:(x,y)=>`<circle cx="${x}" cy="${y}" r="24" style="fill:var(--acc)"/>`,
   sight:(x,y)=>`<line x1="${x-34}" y1="${y}" x2="${x+34}" y2="${y}" style="stroke:var(--g);stroke-width:8;stroke-linecap:round;opacity:.55"/>`,
 };
@@ -388,6 +391,7 @@ function boardSVG(c,o){
   const N=c.N,S=N*U,pol=o.police?[...o.police]:[];
   const sIdx=new Map(c.S.map((p,i)=>[p[0]*N+p[1],i]));
   const vKey=c.V[0]*N+c.V[1];
+  const wKeys=new Set((c.W||[]).map(p=>p[0]*N+p[1]));
   // damga mürekkebi: SVG maskesi (Safari dahil her yerde aynı)
   const id='d'+(++texN),ts=S*.55,mk=(n,f)=>`<pattern id="${id}${n}p" patternUnits="userSpaceOnUse" width="${ts}" height="${ts}"><image href="doku/${f}.png" width="${ts}" height="${ts}"/></pattern><mask id="${id}${n}" maskUnits="userSpaceOnUse" x="-2" y="-2" width="${S+4}" height="${S+4}"><rect x="-2" y="-2" width="${S+4}" height="${S+4}" fill="url(#${id}${n}p)"/></mask>`;
   let h=`${o.done?`<defs>${mk('t','tane')}</defs>`:''}<rect x="0" y="0" width="${S}" height="${S}" style="fill:var(--card)"/>`;
@@ -410,6 +414,7 @@ function boardSVG(c,o){
   for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){
     const k=r*N+cc,x=cc*U+50,y=r*U+50;
     if(k===vKey){pc+=P.victim(x,y);continue}
+    if(wKeys.has(k)){pc+=P.wall(x,y);continue}
     if(sIdx.has(k)){const i=sIdx.get(k);pc+=P.sus(x,y,L[i],o.pick===i?'k':(o.inn&&o.inn.has(i)?'i':''),sf);continue}
     if(o.police&&o.police.has(k)){const pg=(c.chief?P.chief:P.police)(x,y);pc+=o.anim?`<g class="pop">${pg}</g>`:pg;continue}
     if(o.cross&&o.cross.has(k))pc+=P.x(x,y);
@@ -495,8 +500,9 @@ function renderHome(){
   const isDone=c=>store[c.no]&&store[c.no].done;
   $('#caseList').innerHTML=GROUPS.map(([name,cs])=>{
     const n=cs.filter(isDone).length,from=at;at+=cs.length;
-    const chief=cs[0]&&cs[0].chief;
-    return `<section class="grp${chief?' chief':''}"><div class="fhead"><h2>${chief?`<svg class="gico" viewBox="0 0 100 100" aria-hidden="true">${P.chief(50,50)}</svg>`:''}${name}</h2><span class="num">${n===cs.length?'hepsi kapandı':n?`${n}/${cs.length} kapandı`:`${cs.length} vaka`}</span></div><div class="bar" aria-hidden="true"><i style="width:${n/cs.length*100}%"></i></div>${chief?'<p class="gnote">bütün polisler şef: düz ve çapraz, 8 yöne bakarlar.</p>':''}<ul class="tiles">${cs.map((c,j)=>tile(c,from+j)).join('')}</ul></section>`;
+    const chief=cs[0]&&cs[0].chief,wall=cs[0]&&cs[0].W;
+    const gi=chief?P.chief(50,50):wall?P.wall(50,50,40):'',note=chief?'bütün polisler şef: düz ve çapraz, 8 yöne bakarlar.':wall?'duvarlar görüşü keser. duvara polis konamaz.':'';
+    return `<section class="grp${chief?' chief':''}"><div class="fhead"><h2>${gi?`<svg class="gico" viewBox="0 0 100 100" aria-hidden="true">${gi}</svg>`:''}${name}</h2><span class="num">${n===cs.length?'hepsi kapandı':n?`${n}/${cs.length} kapandı`:`${cs.length} vaka`}</span></div><div class="bar" aria-hidden="true"><i style="width:${n/cs.length*100}%"></i></div>${note?`<p class="gnote">${note}</p>`:''}<ul class="tiles">${cs.map((c,j)=>tile(c,from+j)).join('')}</ul></section>`;
   }).join('');
   const nd=CASES.filter(isDone).length;
   $('#ctaStart').textContent=half()?'kaldığın yerden devam':nd?'sıradaki vaka':'ilk vakayı aç';
@@ -524,12 +530,16 @@ $('#caseList').addEventListener('click',e=>{const b=e.target.closest('[data-i]')
 const RULE1='polis bulunduğu satır ve sütun boyunca görür. görüşü önüne çıkan ilk kişide durur: şüpheli, kurban ya da başka bir polis.';
 const RULE2='bu gece tahtada belli sayıda polis vardı ama nerede durduklarını bilmiyoruz. <b>katil dışındaki her şüpheliyi en az bir polis gördü.</b>';
 const RULE3='<b>katili de kurbanı da hiçbir polis görmedi.</b> katil kurbanın hemen yanındadır (çapraz dahil).';
+const WALL_RULE='bu dosyalarda tahtada <b>duvarlar</b> var. görüş duvarda kesilir; duvarın arkası görünmez. duvarın olduğu kareye polis konamaz.';
 const CHIEF_RULE='bu dosyalarda bütün polisler <b>şef</b>. şef satır ve sütunun yanında <b>çapraz da bakar</b>: 8 yöne, ilk kişiye kadar.';
-function rulesHTML(ch){
+// kural resmi: polis → görüş → duvar; duvarın arkasındaki şüpheli görünmez
+const wallPic=()=>`<rect x="6" y="38" width="24" height="24" rx="4" style="fill:var(--g)"/><line x1="34" y1="50" x2="46" y2="50" style="stroke:var(--g);stroke-width:7;stroke-linecap:round;opacity:.55"/>`+P.wall(63,50,13)+P.sus(88,52,'A','',.5);
+function rulesHTML(ch,w){
   const s=inner=>`<svg viewBox="0 0 100 100">${inner}</svg>`;
   const bg=`<rect x="2" y="2" width="96" height="96" rx="14" style="fill:var(--paper-2)"/>`;
   return `<ul class="rules">${ch?`
-    <li>${s(bg+P.sightD(50,50)+P.chief(28,72,17)+P.sus(76,26,'A','',.8))}<span>${CHIEF_RULE}</span></li>`:''}
+    <li>${s(bg+P.sightD(50,50)+P.chief(28,72,17)+P.sus(76,26,'A','',.8))}<span>${CHIEF_RULE}</span></li>`:''}${w?`
+    <li>${s(bg+wallPic())}<span>${WALL_RULE}</span></li>`:''}
     <li>${s(bg+P.sight(50,50)+P.police(22,50)+P.sus(80,50,'A',''))}<span><b>polis</b> bulunduğu satır ve sütun boyunca görür. görüşü önüne çıkan ilk kişide durur: şüpheli, kurban ya da başka bir polis.</span></li>
     <li>${s(bg+P.sus(50,50,'B',''))}<span>${RULE2}</span></li>
     <li>${s(bg+P.sus(30,50,'A','k')+P.victim(72,50))}<span>${RULE3}</span></li>
@@ -566,12 +576,12 @@ function openCase(i,dc){
   if(!back)G={i,c,N:c.N,cap:hintCap(c),police:new Set(),cross:new Set(),inn:new Set(),pick:null,virt:new Set(),err:sk?sk.err:0,hints:sk?sk.hints:0,base:0,startAt:null,on:false,done:false,flash:null,focus:null,hSig:null,hist:[],tut:false,tutPre:[],tutPreI:0,tutSig:null,tutN:0};
   $('#vCase').hidden=false;
   $('#cK').textContent=`${c.daily?'günün vakası':'vaka '+pad(c.no)} · ${c.N}×${c.N} · ${c.k} ${c.chief?'şef':'polis'}`;$('#cTitle').textContent=c.title;
-  $('#legend').hidden=!(c.intro||c.chief||solvedCount()<5);renderLegend();
+  $('#legend').hidden=!(c.intro||c.chief||c.W||solvedCount()<5);renderLegend();
   if(back){$('#coach').hidden=!G.tut;$('#status').hidden=G.tut;runTimer();redraw();return}
   $('#sTime').textContent='0:00';
   $('#stage').classList.add('pre');$('#cover').hidden=false;
   $('#coach').hidden=true;$('#status').hidden=false;
-  setStatus(c.chief?`bu gece ${c.k} şef var: düz ve çapraz bakarlar. hazır olduğunda dosyayı aç.`:`bu gece ${c.k} polis var. hazır olduğunda dosyayı aç.`);
+  setStatus(c.chief?`bu gece ${c.k} şef var: düz ve çapraz bakarlar. hazır olduğunda dosyayı aç.`:c.W?`bu gece ${c.k} polis var. duvarlar görüşü keser. hazır olduğunda dosyayı aç.`:`bu gece ${c.k} polis var. hazır olduğunda dosyayı aç.`);
   draw(true);updateTools();
 }
 function draw(pre){
@@ -616,6 +626,8 @@ $('#startBtn').onclick=()=>{
   if(G.c.intro&&!store.seen['t'+G.c.no])startTut();
   redraw();
   // ilk şefli vakada yeni kural bir kez anlatılır
+  if(G.c.W&&!store.seen.wall){store.seen.wall=1;save();
+    openSheet(`<div class="grab"></div><h3>yeni: duvar</h3><ul class="rules"><li><svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="14" style="fill:var(--paper-2)"/>${wallPic()}</svg><span>${WALL_RULE}</span></li></ul><p>diğer kurallar aynı: katil dışında herkes görüldü, katili ve kurbanı kimse görmedi, katil kurbanın yanında.</p><div class="acts"><button class="btn ink grow" type="button" id="wOk">anladım</button></div>`,()=>{$('#wOk').onclick=closeSheet},true);}
   if(G.c.chief&&!store.seen.chief){store.seen.chief=1;save();
     openSheet(`<div class="grab"></div><h3>yeni: şef</h3><ul class="rules"><li><svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="14" style="fill:var(--paper-2)"/>${P.sightD(50,50)+P.chief(28,72,17)+P.sus(76,26,'A','',.8)}</svg><span>${CHIEF_RULE}</span></li></ul><p>diğer kurallar aynı: katil dışında herkes görüldü, katili ve kurbanı kimse görmedi, katil kurbanın yanında.</p><div class="acts"><button class="btn ink grow" type="button" id="cOk">anladım</button></div>`,()=>{$('#cOk').onclick=closeSheet},true);}
 };
@@ -630,6 +642,7 @@ $('#board').addEventListener('click',e=>{
   if(r<0||c<0||r>=N||c>=N)return;
   const k=r*N+c,C=G.c;
   if(C.V[0]===r&&C.V[1]===c){toast('kurban. katil hemen yanında.');return}
+  if(C.W&&C.W.some(w=>w[0]===r&&w[1]===c)){toast('duvar. görüş burada kesilir, polis konamaz.');return}
   const si=C.S.findIndex(s=>s[0]===r&&s[1]===c);
   snap();changed();
   if(si>=0){
@@ -676,13 +689,13 @@ $('#skipBtn').onclick=()=>openSheet(`<div class="grab"></div><h3>vaka atlansın 
 },true);
 $('#undoBtn').onclick=()=>{const s=G.hist.pop();if(!s)return;G.police=s.police;G.cross=s.cross;G.inn=s.inn;G.pick=s.pick;G.virt=new Set();changed();redraw()};
 $('#clearBtn').onclick=()=>{snap();G.police=new Set();G.cross=new Set();G.inn=new Set();G.pick=null;G.virt=new Set();changed();redraw();setStatus('tahta temizlendi. geri almak için ↶ düğmesine bas.')};
-$('#rulesBtn').onclick=()=>openSheet(`<div class="grab"></div><h3>kurallar</h3>${rulesHTML(G&&G.c.chief)}<p>polisleri boş karelere yerleştir, katili seç, kontrol et. her vakanın tek çözümü var; tahmin gerekmez.</p><div class="acts"><button class="btn ink grow" type="button" id="rOk">tamam</button></div>`,()=>{$('#rOk').onclick=closeSheet},true);
+$('#rulesBtn').onclick=()=>openSheet(`<div class="grab"></div><h3>kurallar</h3>${rulesHTML(G&&G.c.chief,G&&G.c.W)}<p>polisleri boş karelere yerleştir, katili seç, kontrol et. her vakanın tek çözümü var; tahmin gerekmez.</p><div class="acts"><button class="btn ink grow" type="button" id="rOk">tamam</button></div>`,()=>{$('#rOk').onclick=closeSheet},true);
 
 /* ---------- açıklama satırı ---------- */
 function renderLegend(){
   const s=inner=>`<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
   const ch=G&&G.c.chief;
-  $('#legend').innerHTML=`<span>${s(ch?P.chief(50,50):P.police(50,50))}${ch?'şef: 8 yöne bakar':'polis (sen yerleştirirsin)'}</span><span>${s(P.sus(50,50,'A',''))}şüpheli</span><span>${s(P.victim(50,50))}kurban</span><span>${s(P.sight(50,50))}görüş çizgisi</span><span class="tip">boş kareye dokun: polis · bir daha: × · şüpheliye dokun: katil / masum</span>`;
+  $('#legend').innerHTML=`<span>${s(ch?P.chief(50,50):P.police(50,50))}${ch?'şef: 8 yöne bakar':'polis (sen yerleştirirsin)'}</span><span>${s(P.sus(50,50,'A',''))}şüpheli</span><span>${s(P.victim(50,50))}kurban</span><span>${s(P.sight(50,50))}görüş çizgisi</span>${G&&G.c.W?`<span>${s(P.wall(50,50,40))}duvar: görüşü keser</span>`:''}<span class="tip">boş kareye dokun: polis · bir daha: × · şüpheliye dokun: katil / masum</span>`;
 }
 
 /* ---------- giriş vakaları (cevabı vermez, yolu gösterir) ---------- */

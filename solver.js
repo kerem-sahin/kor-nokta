@@ -5,6 +5,7 @@
 //  2) Tahtada k polis vardı, yerleri bilinmiyor. Katil dışındaki her şüpheliyi en az bir polis gördü.
 //  3) Katili de kurbanı da hiçbir polis görmedi. Katil kurbanın hemen yanındadır (çapraz dahil).
 // Şefli vaka (c.chief): bütün polisler şef, 8 yöne bakar (satır, sütun ve iki çapraz).
+// Duvarlı vaka (c.W:[[r,c]..]): duvar görüşü keser, duvara polis konamaz.
 // Vaka: {N, k, S:[[r,c]..], V:[r,c], police:[[r,c]..], killer, chief?}
 // Çıkarım modeli polisleri görüş engeli saymaz (basitleştirme); tek çözüm üreticide gerçek kuralla doğrulanır.
 (function (root) {
@@ -21,6 +22,7 @@
     const person = new Map();
     c.S.forEach((s, i) => person.set(key(s[0], s[1]), { t: 's', i }));
     person.set(key(c.V[0], c.V[1]), { t: 'v' });
+    (c.W || []).forEach(w => person.set(key(w[0], w[1]), { t: 'w' }));
     // bir kişiden 4 yöne (şefli vakada 8 yöne), ilk kişiye kadar uzanan boş kareler
     const line = p => {
       const out = [];

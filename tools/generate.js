@@ -13,7 +13,7 @@ const D4=KN.D4,D8=KN.D8;
 // hızlı sayım (polisler görüşü kesmez varsayımı): her aday katil için k polisle örtme
 function quickCount(c){
   const {N,S,V,k}=c,DIR=c.chief?D8:D4;let total=0,found=null;
-  const occ=new Set([...S,V].map(p=>p[0]*N+p[1]));
+  const occ=new Set([...S,V,...(c.W||[])].map(p=>p[0]*N+p[1]));
   const line=p=>{const o=[];for(const[dr,dc]of DIR){let r=p[0]+dr,q=p[1]+dc;while(r>=0&&q>=0&&r<N&&q<N&&!occ.has(r*N+q)){o.push(r*N+q);r+=dr;q+=dc}}return o};
   const vl=new Set(line(V));
   for(let K=0;K<S.length;K++){
@@ -39,7 +39,7 @@ function quickCount(c){
 }
 
 // kesin kontrol: polisler de görüşü keser. Tüm k'lı kombinasyonlar.
-function exact(c){const {N,S,V,k}=c;const occ0=new Set([...S,V].map(p=>p[0]*N+p[1]));
+function exact(c){const {N,S,V,k}=c;const occ0=new Set([...S,V,...(c.W||[])].map(p=>p[0]*N+p[1]));
   const empty=[];for(let i=0;i<N*N;i++)if(!occ0.has(i))empty.push(i);
   const sols=[];
   const sees=(occ,from,t)=>{const r0=Math.floor(from/N),c0=from%N,[r1,c1]=t;
@@ -56,12 +56,12 @@ function tryCase(R,spec){
   const {N,k,S:ns}=spec;
   const cells=[];for(let r=0;r<N;r++)for(let q=0;q<N;q++)cells.push([r,q]);
   for(let i=cells.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
-  const V=cells[0],S=cells.slice(1,1+ns);
+  const V=cells[0],S=cells.slice(1,1+ns),W=cells.slice(1+ns,1+ns+(spec.W||0));
   // kurban kenarda olmasın (köşe/kenar kolaylaştırıyor), yanında en az 2 şüpheli olsun
   if(spec.inner&&(V[0]===0||V[1]===0||V[0]===N-1||V[1]===N-1))return null;
   const adj=S.filter(s=>cheb(s,V)===1).length;
   if(adj<(spec.adj||2))return null;
-  const c={N,k,S,V};if(spec.chief)c.chief=1;
+  const c={N,k,S,V};if(spec.chief)c.chief=1;if(W.length)c.W=W;
   const q=quickCount(c);if(q.total!==1)return null;
   const ex=exact(c);if(ex.length!==1)return null;
   c.police=ex[0].chs.map(x=>[Math.floor(x/N),x%N]);c.killer=ex[0].K;
