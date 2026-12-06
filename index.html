@@ -32,22 +32,21 @@ body{min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
-.wrap{max-width:560px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+.wrap{max-width:560px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
 .sub .wrap{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 .num{font-variant-numeric:tabular-nums}
 .ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 h1,h2,h3{text-wrap:balance}
 
 /* üst ve sekmeler: telefonda sekmeler altta, iç sayfada yalnız geri düğmesi */
-.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0 16px}
-.mark{font:700 25px/1 var(--sans);letter-spacing:-.035em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:6px 0}
-.mark b{width:8px;height:8px;background:var(--acc);border-radius:50%;transform:translateY(2px)}
-.back{width:44px;height:44px;border-radius:50%;background:var(--card);display:none;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.sub .back{display:grid}.sub .mark,.sub .tabs{display:none}
-.tabs{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabs button{flex:1;max-width:280px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--pencil)}
-.tabs .ico{width:21px;height:21px}
-.tabs button[aria-current="page"]{color:var(--g);font-weight:600}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 14px}
+.mark{font:700 23px/1 var(--sans);letter-spacing:-.035em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:8px 0;flex:none}
+.mark b{width:7px;height:7px;background:var(--acc);border-radius:50%;transform:translateY(2px)}
+.links{display:flex;gap:2px;margin-right:-10px}
+.links button{min-height:40px;padding:0 10px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.links button:hover{color:var(--ink)}
+.links button[aria-current="page"]{color:var(--ink);font-weight:600;background:var(--card)}
+@media (max-width:420px){.links #navHow{display:none}}
 
 /* düğmeler */
 .btn,.tbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap;background:var(--card);border:1.5px solid color-mix(in srgb,var(--g) 45%,transparent);box-shadow:0 2.5px 0 color-mix(in srgb,var(--g) 30%,transparent);transition:transform .08s ease,box-shadow .08s ease}
@@ -62,32 +61,50 @@ h1,h2,h3{text-wrap:balance}
 .grow{flex:1}
 
 /* vakalar */
-.hero{margin:0;font:700 clamp(27px,7.9vw,38px)/1.08 var(--sans);letter-spacing:-.035em}
+.hero-s{padding:18px 0 8px}
+.hero{margin:0;font:700 clamp(30px,8.6vw,40px)/1.05 var(--sans);letter-spacing:-.038em}
 .hero em{font-style:normal;color:var(--acc)}
-.today{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center;width:100%;text-align:left;margin-top:22px;padding:18px;border-radius:18px;background:var(--block);color:var(--on-block);font-size:13px}
-.today .k{display:block;font-weight:600}
-.today .t{display:block;font:700 24px/1.2 var(--sans);letter-spacing:-.02em;margin:3px 0 4px}
-.today .sr{grid-column:1/-1;margin-top:10px}
-.today .go{text-align:center;font-weight:600}
-.dot{width:48px;height:48px;border-radius:50%;background:var(--acc);color:rgba(0,0,0,.8);display:grid;place-items:center;transition:transform .15s ease}
-.dot .ico{width:22px;height:22px;stroke-width:2.6}
-.today:hover .dot{transform:scale(1.06)}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.files{margin-top:32px}
+.lead{margin:14px 0 0;color:var(--ink-2);font-size:15.5px;max-width:34ch}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.demo-play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin-top:28px;cursor:pointer}
+.demo-play svg{width:100%;height:auto;display:block;border-radius:12px}
+.demo-play ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.demo-play li{counter-increment:s;display:grid;grid-template-columns:24px 1fr;gap:4px;font-size:13.5px;line-height:1.35;color:var(--pencil);transition:color .35s}
+.demo-play li::before{content:counter(s);font:700 13px/1.35 var(--sans);color:var(--line);transition:color .35s}
+.demo-play li.on{color:var(--ink)}
+.demo-play li.on::before{color:var(--acc)}
+.ray{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .6s ease forwards}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .35s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{transform:scale(0)}}
+.today{display:grid;grid-template-columns:1fr 112px;gap:16px;align-items:center;width:100%;text-align:left;margin-top:30px;padding:20px;border-radius:22px;background:var(--block);color:var(--on-block);font-size:13px}
+.today .k{display:inline-block;font-weight:600;color:#141414;background:var(--acc);padding:4px 10px;border-radius:999px}
+.today .t{display:block;font:700 26px/1.15 var(--sans);letter-spacing:-.025em;margin:12px 0 4px}
+.today .sr{display:block;margin-top:12px;color:rgba(244,244,244,.75)}
+.today .go{display:flex;width:max-content;align-items:center;gap:8px;margin-top:16px;font-weight:600;font-size:14px;color:var(--acc)}
+.today .go .ico{width:16px;height:16px}
+.today .pv{border-radius:12px;overflow:hidden;transition:transform .2s ease}
+.today .pv svg{display:block;width:100%;height:auto}
+.today:hover .pv{transform:rotate(-2deg) scale(1.03)}
+.grp{margin-top:36px}
 .fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink-2)}
-.fhead h2,.head{margin:0;font:700 19px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink)}
-.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:10px 0 12px}
+.fhead h2,.head{margin:0;font:700 21px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink)}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:10px 0 14px}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--g)}
-.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{display:flex;flex-direction:column;width:100%;height:100%;min-height:112px;padding:14px;border-radius:16px;background:var(--card);text-align:left;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s}
-.tile:hover{box-shadow:inset 0 0 0 1.5px var(--g)}
-.tile .t{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:700 18px/1.2 var(--sans);letter-spacing:-.02em}
-.tile .t i{font:500 12.5px/1 var(--sans);letter-spacing:0;color:var(--pencil)}
-.tile .l{font-size:13.5px;font-weight:600;margin-top:2px}
-.tile .s{margin-top:auto;padding-top:10px;font-size:12.5px;color:var(--ink-2)}
-.tile .ok{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:6px}
-.grp+.grp{margin-top:30px}
-.foot{margin:30px 0 0;font-size:12.5px;color:var(--pencil)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{display:flex;flex-direction:column;width:100%;height:100%;padding:7px 7px 10px;border-radius:14px;background:var(--card);text-align:left;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s,transform .15s}
+.tile:hover{box-shadow:inset 0 0 0 1.5px var(--g);transform:translateY(-2px)}
+.tile .th{display:block;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.tile .th svg{display:block;width:100%;height:auto}
+.tile.done .th{opacity:.4}
+.tile .t{display:flex;justify-content:space-between;align-items:baseline;gap:4px;padding:0 3px;font:700 14px/1.2 var(--sans);letter-spacing:-.02em}
+.tile .t i{font:500 12px/1 var(--sans);letter-spacing:0;color:var(--pencil)}
+.tile .s{padding:3px 3px 0;font-size:12px;color:var(--ink-2)}
+.tile .ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:5px}
+.band{margin-top:40px;padding:18px 20px;border-radius:18px;background:var(--paper-2);font-size:14px;color:var(--ink-2)}
+.band b{color:var(--ink)}
+.foot{margin:22px 0 0;font-size:12.5px;color:var(--pencil)}
+.foot a{color:inherit;text-underline-offset:3px}
 
 /* profil */
 .page{max-width:560px;margin:0 auto}
@@ -180,19 +197,21 @@ h1,h2,h3{text-wrap:balance}
 @media (max-width:360px){.how .demo{grid-template-columns:1fr}}
 /* bilgisayar: sekmeler üstte, içerik iki sütun */
 @media (min-width:900px){
-  .wrap,.sub .wrap{max-width:1080px;padding:0 32px 56px}
-  .top{padding:28px 0 32px}
-  .mark,.sub .mark{display:inline-flex}.sub .back{display:none}
-  .tabs,.sub .tabs{position:static;display:flex;gap:6px;border:0;padding:0;background:none}
-  .tabs button{flex:none;flex-direction:row;min-height:44px;padding:0 16px;gap:8px;font-size:14px;border-radius:999px}
-  .tabs .ico{width:18px;height:18px}
-  .tabs button:hover{color:var(--ink)}
-  .tabs button[aria-current="page"]{background:var(--card)}
-  #vHome{display:grid;grid-template-columns:400px 1fr;gap:56px;align-items:start}
-  .intro{position:sticky;top:32px}
-  .hero{font-size:44px}
-  .files{margin-top:6px}
-  .tiles{grid-template-columns:repeat(3,1fr)}
+  .wrap,.sub .wrap{max-width:1120px;padding:0 40px 64px}
+  .top{padding:26px 0 18px}
+  .links{gap:6px;margin-right:0}
+  .links button{padding:0 16px}
+  .hero-s{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:56px;align-items:center;padding:48px 0 32px}
+  .hero{font-size:56px}
+  .lead{max-width:40ch}
+  .lead{font-size:17px}
+  .demo-play{margin-top:0;grid-template-columns:250px 1fr;gap:24px;padding:24px;border-radius:24px;background:var(--card)}
+  .today{grid-template-columns:1fr 200px;padding:28px 32px;gap:32px}
+  .today .t{font-size:34px}
+  .tiles{grid-template-columns:repeat(5,1fr);gap:14px}
+  .tile{padding:10px 10px 12px;border-radius:16px}
+  .tile .t{font-size:15.5px;padding:0 4px}
+  .tile .s{padding:3px 4px 0}
   #vCase{display:grid;grid-template-columns:min(620px,calc(100vh - 150px)) minmax(330px,380px);grid-template-rows:auto auto auto auto 1fr;gap:0 48px;justify-content:center}
   .stage{grid-column:1;grid-row:1/6}
   .meta,.coach,.status,.tools,.legend{grid-column:2}
@@ -219,24 +238,30 @@ h1,h2,h3{text-wrap:balance}
 </svg>
 <div class="wrap">
   <header class="top">
-    <button class="back" type="button" id="backBtn" aria-label="geri"><svg class="ico"><use href="#i-back"/></svg></button>
     <a class="mark" href="#" id="homeLink" aria-label="kör nokta">kör<b aria-hidden="true"></b>nokta</a>
-    <nav class="tabs" aria-label="menü">
-      <button type="button" id="navCases"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>vakalar</button>
-      <button type="button" id="navMe"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>profil</button>
+    <nav class="links" aria-label="menü">
+      <button type="button" id="navCases">vakalar</button>
+      <button type="button" id="navHow">nasıl oynanır</button>
+      <button type="button" id="navMe">profil</button>
     </nav>
   </header>
 
   <section id="vHome" hidden>
-    <div class="intro">
-      <h1 class="hero">polisin görmediği yerde bir <em>cinayet</em> işlendi.</h1>
-      <button class="today" type="button" id="todayCard" hidden></button>
-      <div class="cta"><button class="btn" type="button" id="ctaStart"></button><button class="btn" type="button" id="ctaHow">nasıl oynanır</button></div>
+    <div class="hero-s">
+      <div class="hero-t">
+        <h1 class="hero">polisin görmediği yerde bir <em>cinayet</em> işlendi.</h1>
+        <p class="lead">bu gece birkaç polis devriyedeydi ama nerede durduklarını bilmiyoruz. katil dışındaki herkesi bir polis gördü. polisleri yerleştir, katili bul.</p>
+        <div class="cta"><button class="btn ink" type="button" id="ctaStart"></button><button class="btn" type="button" id="ctaHow">nasıl oynanır</button></div>
+      </div>
+      <div class="demo-play" id="heroArt" role="img" aria-label="örnek: polis yerleşir, görüş çizgileri uzanır, görülenler masum, kalan katil">
+        <div id="heroBoard"></div>
+        <ol id="heroSteps"><li><span>polisi boş bir kareye koy</span></li><li><span>polis satırını ve sütununu görür</span></li><li><span>gördüğü şüpheliler masum</span></li><li><span>kimsenin görmediği, kurbanın yanındaki: <b>katil</b></span></li></ol>
+      </div>
     </div>
-    <div class="files">
-      <div id="caseList"></div>
-      <p class="foot">her vakanın tek bir çözümü var ve tahmin etmeden, yalnızca mantıkla çözülür.</p>
-    </div>
+    <button class="today" type="button" id="todayCard" hidden></button>
+    <div id="caseList"></div>
+    <div class="band"><b>kör nokta yakında iPhone'da.</b> günün vakası bildirimle gelsin, ilerlemen cihazların arasında taşınsın.</div>
+    <p class="foot">her vakanın tek bir çözümü var ve tahmin etmeden, yalnızca mantıkla çözülür. · <a href="#hakkinda" id="aboutLink">hakkında</a> · <a href="gizlilik/">gizlilik</a></p>
   </section>
 
   <section id="vMe" class="page" hidden>
@@ -367,7 +392,7 @@ function boardSVG(c,o){
     p.rays.forEach(s=>{
       const ex=s.end[1]*U+50,ey=s.end[0]*U+50,dx=Math.sign(ex-x1),dy=Math.sign(ey-y1);
       const x2=s.hit?ex-dx*30:ex-dx*56,y2=s.hit?ey-dy*30:ey-dy*56; // kenarda çerçevenin içinde biter
-      if(Math.abs(x2-x1)+Math.abs(y2-y1)>20)h+=`<line x1="${x1+dx*30}" y1="${y1+dy*30}" x2="${x2}" y2="${y2}" style="stroke:var(--g);stroke-width:7;stroke-linecap:round;opacity:.55"/>`;
+      if(Math.abs(x2-x1)+Math.abs(y2-y1)>20)h+=`<line${o.anim?' pathLength="1" class="ray"':''} x1="${x1+dx*30}" y1="${y1+dy*30}" x2="${x2}" y2="${y2}" style="stroke:var(--g);stroke-width:7;stroke-linecap:round;opacity:.55"/>`;
     });
   });
   const box=(k,err)=>{const r=Math.floor(k/N),cc=k%N;h+=`<rect x="${cc*U+5}" y="${r*U+5}" width="${U-10}" height="${U-10}" rx="12" style="${err?`fill:var(--red-soft);stroke:var(--red);stroke-width:${o.mini?5:4.5}`:`fill:none;stroke:var(--g);stroke-width:${o.mini?4:3.5};stroke-dasharray:9 6`}"/>`};
@@ -379,7 +404,7 @@ function boardSVG(c,o){
     const k=r*N+cc,x=cc*U+50,y=r*U+50;
     if(k===vKey){pc+=P.victim(x,y);continue}
     if(sIdx.has(k)){const i=sIdx.get(k);pc+=P.sus(x,y,L[i],o.pick===i?'k':(o.inn&&o.inn.has(i)?'i':''),sf);continue}
-    if(o.police&&o.police.has(k)){pc+=P.police(x,y);continue}
+    if(o.police&&o.police.has(k)){pc+=o.anim?`<g class="pop">${P.police(x,y)}</g>`:P.police(x,y);continue}
     if(o.cross&&o.cross.has(k))pc+=P.x(x,y);
   }
   h+=`<g class="pc">${pc}</g>`;
@@ -394,16 +419,16 @@ let texN=0;
 const svgInner=s=>s.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
 
 /* ---------- yönlendirme ---------- */
-let curHash='',fromMe=false;
+let curHash='';
 function nav(h){curHash=h;const before=location.hash;try{location.hash=h}catch(e){}if(location.hash===before)route()}
 function route(){
   const h=location.hash?location.hash.slice(1):curHash;
   stopTimer();closeSheet();clearTimeout(flashT);
   if(G&&G.startAt){G.base=elapsed();G.startAt=null} // yarım vaka: süre durur, geri dönünce sürer
   ['vHome','vMe','vHow','vCase','vAbout'].forEach(id=>$('#'+id).hidden=true);
-  const tab=h==='profil'?'#navMe':h==='nasil'||h==='hakkinda'||h==='gun'||h.startsWith('vaka-')?'':'#navCases';
-  document.body.classList.toggle('sub',!tab);
-  ['#navCases','#navMe'].forEach(n=>n===tab?$(n).setAttribute('aria-current','page'):$(n).removeAttribute('aria-current'));
+  heroT.forEach(clearTimeout);
+  const tab=h==='profil'?'#navMe':h==='nasil'?'#navHow':h===''?'#navCases':'';
+  ['#navCases','#navHow','#navMe'].forEach(n=>n===tab?$(n).setAttribute('aria-current','page'):$(n).removeAttribute('aria-current'));
   const m=h.match(/^vaka-(\d+)$/);
   if(m&&CASES[+m[1]-1]){openCase(+m[1]-1)}
   else if(h==='gun'&&todayCase()){openCase(-1,todayCase())}
@@ -415,15 +440,16 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 $('#homeLink').onclick=e=>{e.preventDefault();nav('')};
-$('#backBtn').onclick=()=>nav(['nasil','hakkinda'].includes(location.hash.slice(1)||curHash)&&fromMe?'profil':'');
+$('#navHow').onclick=()=>nav('nasil');
+$('#aboutLink').onclick=e=>{e.preventDefault();nav('hakkinda')};
 $('#navMe').onclick=()=>nav('profil');
-$('#meHow').onclick=()=>{nav('nasil');fromMe=true};
-$('#meAbout').onclick=()=>{nav('hakkinda');fromMe=true};
+$('#meHow').onclick=()=>nav('nasil');
+$('#meAbout').onclick=()=>nav('hakkinda');
 /* iletişim e-postası: boşsa satır gizli kalır */
 const CONTACT='subatcontact@gmail.com';
 if(CONTACT){$('#aboutMailA').textContent=CONTACT;$('#aboutMailA').href='mailto:'+CONTACT;$('#aboutMail').hidden=false}
 $('#navCases').onclick=()=>nav('');
-$('#ctaHow').onclick=()=>{nav('nasil');fromMe=false};
+$('#ctaHow').onclick=()=>nav('nasil');
 const half=()=>G&&G.on&&!G.done?G:null; // yarım bırakılan vaka
 $('#ctaStart').onclick=()=>{const g=half();if(g){nav(g.c.daily?'gun':'vaka-'+(g.i+1));return}nav('vaka-'+(CASES.findIndex(c=>!(store[c.no]&&store[c.no].done))+1))};
 
@@ -432,13 +458,28 @@ $('#ctaStart').onclick=()=>{const g=half();if(g){nav(g.c.daily?'gun':'vaka-'+(g.
 const caseLvl=c=>c.trials>=2?3:(c.trials===1||c.k>=3)?2:1;
 const LVL=['','kolay','orta','zor'];
 const ico=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+// ilk vakanın çözümünü adım adım oynayan küçük tahta; dokununca baştan
+let heroT=[];
+function playHero(){
+  heroT.forEach(clearTimeout);heroT=[];
+  const c0=CASES[0];if(!c0)return;
+  const c=KN.solve({N:c0.N,k:c0.k,S:c0.S,V:c0.V});
+  const pk=new Set(c.police.map(p=>p[0]*c.N+p[1]));
+  const seen=new Set();KN.sightOf(c,[...pk]).forEach(p=>p.rays.forEach(r=>{if(r.hit&&r.hit.t==='s')seen.add(r.hit.i)}));
+  const frames=[{},{police:pk,anim:1},{police:pk,inn:seen},{police:pk,inn:seen,pick:c.killer}],lit=[0,2,3,4];
+  const show=(f,i)=>{$('#heroBoard').innerHTML=boardSVG(c,{mini:1,...f});[...$('#heroSteps').children].forEach((li,j)=>li.classList.toggle('on',j<i))};
+  show(frames[0],0);
+  frames.forEach((f,i)=>{if(i)heroT.push(setTimeout(()=>show(f,lit[i]),300+i*1400))});
+}
+$('#heroArt').addEventListener('click',playHero);
 function renderHome(){
+  playHero();
   const tc=todayCase(),card=$('#todayCard');
   card.hidden=!tc;
   if(tc){
     const st=store[tc.no],done=st&&st.done,sr=streak();
-    const note=sr>1||(sr&&!done)?`${sr} gündür üst üste${done?' · yarın yeni vaka':' · bugünkünü çöz, seri sürsün'}`:done?'bugünün dosyası kapandı · yarın yeni vaka':solvedCount()<3?'yeni misin? önce ilk dosyaları oyna.':'';
-    card.innerHTML=`<span><span class="k">günün vakası</span><span class="t">${tc.title}</span>${tc.N}×${tc.N} · ${tc.k} polis · ${tc.S.length} şüpheli</span><span class="go num"><span class="dot">${ico(done?'ok':'go')}</span>${done?fmt(st.time):''}</span>${note?`<span class="sr">${note}</span>`:''}`;
+    const note=sr>1||(sr&&!done)?`${sr} gündür üst üste${done?' · yarın yeni vaka':' · bugünkünü çöz, seri sürsün'}`:done?'bugünün dosyası kapandı · yarın yeni vaka':'';
+    card.innerHTML=`<span><span class="k">günün vakası</span><span class="t">${tc.title}</span>${tc.N}×${tc.N} · ${tc.k} polis · ${tc.S.length} şüpheli · ${LVL[caseLvl(tc)]}${note?`<span class="sr">${note}</span>`:''}<span class="go num">${done?`${ico('ok')} çözüldü · ${fmt(st.time)}`:`dosyayı aç ${ico('go')}`}</span></span><span class="pv" aria-hidden="true">${boardSVG(tc,{mini:1})}</span>`;
   }
   let at=0;
   const isDone=c=>store[c.no]&&store[c.no].done;
@@ -447,13 +488,12 @@ function renderHome(){
     return `<section class="grp"><div class="fhead"><h2>${name}</h2><span class="num">${n===cs.length?'hepsi kapandı':n?`${n}/${cs.length} kapandı`:`${cs.length} vaka`}</span></div><div class="bar" aria-hidden="true"><i style="width:${n/cs.length*100}%"></i></div><ul class="tiles">${cs.map((c,j)=>tile(c,from+j)).join('')}</ul></section>`;
   }).join('');
   const nd=CASES.filter(isDone).length;
-  $('#ctaStart').textContent=nd||half()?'kaldığın yerden devam':'ilk vakayı aç';
+  $('#ctaStart').textContent=half()?'kaldığın yerden devam':nd?'sıradaki vaka':'ilk vakayı aç';
   $('#ctaStart').hidden=nd===CASES.length&&!half();
-  $('#ctaHow').hidden=nd>0; // alışınca yalnızca profilde durur
 }
 function tile(c,i){
-    const st=store[c.no],done=st&&st.done;
-    return `<li><button class="tile" type="button" data-i="${i}"><span class="t">${c.title}<i class="num">${pad(c.no)}</i></span><span class="l">${c.intro?'giriş':LVL[caseLvl(c)]}</span><span class="s num">${done?`<span class="ok"></span>kapandı · ${fmt(st.time)}`:`${c.N}×${c.N} · ${c.k} polis`}</span></button></li>`;
+  const st=store[c.no],done=st&&st.done;
+  return `<li><button class="tile${done?' done':''}" type="button" data-i="${i}"><span class="th" aria-hidden="true">${boardSVG(c,{mini:1})}</span><span class="t">${c.title}<i class="num">${pad(c.no)}</i></span><span class="s num">${done?`<span class="ok"></span>kapandı · ${fmt(st.time)}`:`${c.intro?'giriş':LVL[caseLvl(c)]} · ${c.N}×${c.N}`}</span></button></li>`;
 }
 
 /* ---------- profil ---------- */
