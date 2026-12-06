@@ -58,6 +58,9 @@ h1,h2,h3{text-wrap:balance}
 .tbtn{min-width:44px;padding:0 12px;gap:6px;font-size:13px;color:var(--ink-2)}
 .tbtn:disabled{opacity:.45;box-shadow:none;background:transparent;transform:none;cursor:default}
 .tbtn .c{font-weight:500;color:var(--pencil)}
+.tbtn .c.out{color:var(--red)}
+#skipBtn{width:100%;margin-top:10px;height:44px;align-self:start;flex:none}
+.tile .s .skp{color:var(--red)}
 .grow{flex:1}
 
 /* vakalar */
@@ -77,29 +80,25 @@ h1,h2,h3{text-wrap:balance}
 .pop{transform-box:fill-box;transform-origin:center;animation:pop .35s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{from{transform:scale(0)}}
-.today{display:grid;grid-template-columns:1fr 112px;gap:16px;align-items:center;width:100%;text-align:left;margin-top:30px;padding:20px;border-radius:22px;background:var(--block);color:var(--on-block);font-size:13px}
+.today{display:block;align-items:center;width:100%;text-align:left;margin-top:30px;padding:20px;border-radius:22px;background:var(--block);color:var(--on-block);font-size:13px}
 .today .k{display:inline-block;font-weight:600;color:#141414;background:var(--acc);padding:4px 10px;border-radius:999px}
 .today .t{display:block;font:700 26px/1.15 var(--sans);letter-spacing:-.025em;margin:12px 0 4px}
 .today .sr{display:block;margin-top:12px;color:rgba(244,244,244,.75)}
 .today .go{display:flex;width:max-content;align-items:center;gap:8px;margin-top:16px;font-weight:600;font-size:14px;color:var(--acc)}
 .today .go .ico{width:16px;height:16px}
-.today .pv{border-radius:12px;overflow:hidden;transition:transform .2s ease}
-.today .pv svg{display:block;width:100%;height:auto}
-.today:hover .pv{transform:rotate(-2deg) scale(1.03)}
 .grp{margin-top:36px}
 .fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink-2)}
 .fhead h2,.head{margin:0;font:700 21px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink)}
 .bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:10px 0 14px}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--g)}
 .tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{display:flex;flex-direction:column;width:100%;height:100%;padding:7px 7px 10px;border-radius:14px;background:var(--card);text-align:left;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s,transform .15s}
+.tile{display:flex;flex-direction:column;width:100%;height:100%;padding:12px 10px 12px;border-radius:14px;background:var(--card);text-align:left;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s,transform .15s}
 .tile:hover{box-shadow:inset 0 0 0 1.5px var(--g);transform:translateY(-2px)}
-.tile .th{display:block;border-radius:8px;overflow:hidden;margin-bottom:8px}
-.tile .th svg{display:block;width:100%;height:auto}
-.tile.done .th{opacity:.4}
-.tile .t{display:flex;justify-content:space-between;align-items:baseline;gap:4px;padding:0 3px;font:700 14px/1.2 var(--sans);letter-spacing:-.02em}
-.tile .t i{font:500 12px/1 var(--sans);letter-spacing:0;color:var(--pencil)}
+.tile .no{display:block;padding:0 3px 18px;font:700 38px/1 var(--sans);letter-spacing:-.05em;color:var(--ink)}
+.tile.done .no{color:var(--pencil)}
+.tile .t{display:block;padding:0 3px;font:700 14px/1.2 var(--sans);letter-spacing:-.02em;margin-top:auto}
 .tile .s{padding:3px 3px 0;font-size:12px;color:var(--ink-2)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tile .ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:5px}
 .band{margin-top:40px;padding:18px 20px;border-radius:18px;background:var(--paper-2);font-size:14px;color:var(--ink-2)}
 .band b{color:var(--ink)}
@@ -206,10 +205,11 @@ h1,h2,h3{text-wrap:balance}
   .lead{max-width:40ch}
   .lead{font-size:17px}
   .demo-play{margin-top:0;grid-template-columns:250px 1fr;gap:24px;padding:24px;border-radius:24px;background:var(--card)}
-  .today{grid-template-columns:1fr 200px;padding:28px 32px;gap:32px}
+  .today{padding:28px 32px}
   .today .t{font-size:34px}
   .tiles{grid-template-columns:repeat(5,1fr);gap:14px}
-  .tile{padding:10px 10px 12px;border-radius:16px}
+  .tile{padding:16px 14px 14px;border-radius:16px}
+  .tile .no{font-size:48px;padding-bottom:26px}
   .tile .t{font-size:15.5px;padding:0 4px}
   .tile .s{padding:3px 4px 0}
   #vCase{display:grid;grid-template-columns:min(620px,calc(100vh - 150px)) minmax(330px,380px);grid-template-rows:auto auto auto auto 1fr;gap:0 48px;justify-content:center}
@@ -308,6 +308,7 @@ h1,h2,h3{text-wrap:balance}
       <button class="tbtn" type="button" id="undoBtn" aria-label="geri al"><svg class="ico"><use href="#i-undo"/></svg></button>
       <button class="tbtn" type="button" id="clearBtn" aria-label="temizle"><svg class="ico"><use href="#i-erase"/></svg></button>
     </div>
+    <button class="btn" type="button" id="skipBtn" hidden>takıldım, vakayı atla</button>
     <div class="legend" id="legend"></div>
   </section>
 </div>
@@ -317,7 +318,7 @@ h1,h2,h3{text-wrap:balance}
 
 <script src="solver.js?v=6"></script>
 <script src="cases.js?v=87bf0459"></script>
-<script src="devriye.js?v=1"></script>
+<script src="devriye.js?v=2"></script>
 <script src="daily.js?v=23ae0af7"></script>
 <script>
 (function(){
@@ -451,11 +452,14 @@ if(CONTACT){$('#aboutMailA').textContent=CONTACT;$('#aboutMailA').href='mailto:'
 $('#navCases').onclick=()=>nav('');
 $('#ctaHow').onclick=()=>nav('nasil');
 const half=()=>G&&G.on&&!G.done?G:null; // yarım bırakılan vaka
-$('#ctaStart').onclick=()=>{const g=half();if(g){nav(g.c.daily?'gun':'vaka-'+(g.i+1));return}nav('vaka-'+(CASES.findIndex(c=>!(store[c.no]&&store[c.no].done))+1))};
+$('#ctaStart').onclick=()=>{const g=half();if(g){nav(g.c.daily?'gun':'vaka-'+(g.i+1));return}let n=CASES.findIndex(c=>!store[c.no]);if(n<0)n=CASES.findIndex(c=>!(store[c.no]&&store[c.no].done));nav('vaka-'+(n+1))};
 
 /* ---------- ana sayfa ---------- */
 // zorluk 1-3: varsayım ("ya şöyleyse") adımı ve polis sayısına göre
 const caseLvl=c=>c.trials>=2?3:(c.trials===1||c.k>=3)?2:1;
+// ipucu hakkı zorluğa göre: kolay 2, orta 3, zor 4; giriş vakalarında sınır yok (null)
+const hintCap=c=>c.intro?null:[2,2,3,4][caseLvl(c)];
+const hintsLeft=()=>G.cap==null?null:Math.max(0,G.cap-G.hints);
 const LVL=['','kolay','orta','zor'];
 const ico=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // ilk vakanın çözümünü adım adım oynayan küçük tahta; dokununca baştan
@@ -479,7 +483,7 @@ function renderHome(){
   if(tc){
     const st=store[tc.no],done=st&&st.done,sr=streak();
     const note=sr>1||(sr&&!done)?`${sr} gündür üst üste${done?' · yarın yeni vaka':' · bugünkünü çöz, seri sürsün'}`:done?'bugünün dosyası kapandı · yarın yeni vaka':'';
-    card.innerHTML=`<span><span class="k">günün vakası</span><span class="t">${tc.title}</span>${tc.N}×${tc.N} · ${tc.k} polis · ${tc.S.length} şüpheli · ${LVL[caseLvl(tc)]}${note?`<span class="sr">${note}</span>`:''}<span class="go num">${done?`${ico('ok')} çözüldü · ${fmt(st.time)}`:`dosyayı aç ${ico('go')}`}</span></span><span class="pv" aria-hidden="true">${boardSVG(tc,{mini:1})}</span>`;
+    card.innerHTML=`<span><span class="k">günün vakası</span><span class="t">${tc.title}</span>${tc.N}×${tc.N} · ${tc.k} polis · ${tc.S.length} şüpheli · ${LVL[caseLvl(tc)]}${note?`<span class="sr">${note}</span>`:''}<span class="go num">${done?`${ico('ok')} çözüldü · ${fmt(st.time)}`:`dosyayı aç ${ico('go')}`}</span></span>`;
   }
   let at=0;
   const isDone=c=>store[c.no]&&store[c.no].done;
@@ -493,7 +497,7 @@ function renderHome(){
 }
 function tile(c,i){
   const st=store[c.no],done=st&&st.done;
-  return `<li><button class="tile${done?' done':''}" type="button" data-i="${i}"><span class="th" aria-hidden="true">${boardSVG(c,{mini:1})}</span><span class="t">${c.title}<i class="num">${pad(c.no)}</i></span><span class="s num">${done?`<span class="ok"></span>kapandı · ${fmt(st.time)}`:`${c.intro?'giriş':LVL[caseLvl(c)]} · ${c.N}×${c.N}`}</span></button></li>`;
+  return `<li><button class="tile${done?' done':''}" type="button" data-i="${i}"><span class="no num" aria-hidden="true">${pad(c.no)}</span><span class="t"><span class="sr-only">vaka ${c.no}: </span>${c.title}</span><span class="s num">${done?`<span class="ok"></span><span class="sr-only">kapandı, </span>${fmt(st.time)}`:st?`<span class="skp">atlandı</span> · ${LVL[caseLvl(c)]}`:`${c.intro?'giriş':LVL[caseLvl(c)]} · ${c.N}×${c.N}`}</span></button></li>`;
 }
 
 /* ---------- profil ---------- */
@@ -538,7 +542,7 @@ function renderHow(){
     <div class="demo">${boardSVG(d1,{mini:1,police:new Set([key(4,1,1)])})}<div><span class="no">kural 1</span><h3>polis görür</h3><p>polis bulunduğu satır ve sütun boyunca görür. çizgi ilk kişide durur: A görülür, arkasındaki B görülmez. polisler de görüşü keser.</p></div></div>
     <div class="demo">${boardSVG(d2,{mini:1,police:new Set([key(4,0,0)]),pick:0})}<div><span class="no">kural 2</span><h3>katil dışında herkes görüldü</h3><p>B ve C'yi polis gördü. A'yı kimse görmedi: katil o.</p></div></div>
     <div class="demo">${boardSVG(d3,{mini:1,police:new Set([key(5,0,0)]),pick:0})}<div><span class="no">kural 3</span><h3>katil kurbanın yanında</h3><p>katili de kurbanı da hiçbir polis görmedi. katil kurbanın hemen yanındadır, çapraz dahil.</p></div></div>
-    <p class="ctrl"><b>oynarken:</b> boş kareye dokun: polis. bir daha: × (burada polis yok). bir daha: sil. şüpheliye dokun: katil, bir daha: masum, bir daha: sil. polis sayısı tamam ve katil seçiliyse <b>kontrol et</b>. ipucu sınırsız, ama sayılır.</p>
+    <p class="ctrl"><b>oynarken:</b> boş kareye dokun: polis. bir daha: × (burada polis yok). bir daha: sil. şüpheliye dokun: katil, bir daha: masum, bir daha: sil. polis sayısı tamam ve katil seçiliyse <b>kontrol et</b>. ipucu hakkı zorluğa göre: kolayda 2, ortada 3, zorda 4. haklar bitince takıldıysan vakayı atlayıp sonra dönebilirsin.</p>
     ${solvedCount()?'':'<div class="acts"><button class="btn ink" type="button" id="howGo">ilk vakayı aç</button></div>'}`;
   if($('#howGo'))$('#howGo').onclick=()=>{store.seenHow=true;save();nav('vaka-1')};
 }
@@ -549,7 +553,8 @@ function stopTimer(){clearInterval(timer);timer=null}
 function elapsed(){return G?G.base+(G.startAt?Math.floor((Date.now()-G.startAt)/1000):0):0}
 function openCase(i,dc){
   const c=dc||CASES[i],back=G&&G.on&&!G.done&&G.c.no===c.no;
-  if(!back)G={i,c,N:c.N,police:new Set(),cross:new Set(),inn:new Set(),pick:null,virt:new Set(),err:0,hints:0,base:0,startAt:null,on:false,done:false,flash:null,focus:null,hSig:null,hist:[],tut:false,tutPre:[],tutPreI:0,tutSig:null,tutN:0};
+  const sk=store[c.no]&&!store[c.no].done?store[c.no]:null;
+  if(!back)G={i,c,N:c.N,cap:hintCap(c),police:new Set(),cross:new Set(),inn:new Set(),pick:null,virt:new Set(),err:sk?sk.err:0,hints:sk?sk.hints:0,base:0,startAt:null,on:false,done:false,flash:null,focus:null,hSig:null,hist:[],tut:false,tutPre:[],tutPreI:0,tutSig:null,tutN:0};
   $('#vCase').hidden=false;
   $('#cK').textContent=`${c.daily?'günün vakası':'vaka '+pad(c.no)} · ${c.N}×${c.N} · ${c.k} polis`;$('#cTitle').textContent=c.title;
   $('#legend').hidden=!(c.intro||solvedCount()<5);renderLegend();
@@ -575,7 +580,12 @@ function updateTools(){
   const ab=$('#accuseBtn');
   if(G.done){ab.disabled=false;ab.textContent=G.c.daily?'ana sayfa':G.i+1<CASES.length?'sonraki vaka →':'bütün dosyalar';}
   else{ab.textContent='kontrol et';ab.disabled=!on||G.police.size!==G.c.k||G.pick==null;}
-  $('#hintBtn').disabled=!on||G.tut;$('#hintC').textContent=G.hints;
+  const left=hintsLeft();
+  // hak bitse de aynı tahtadaki ikinci basış (uzun açıklama) serbest
+  $('#hintBtn').disabled=!on||G.tut||(left===0&&G.hSig!==stateSig());
+  $('#hintC').textContent=left==null?G.hints:left;$('#hintC').classList.toggle('out',left===0);
+  $('#hintBtn').setAttribute('aria-label',left==null?`ipucu, ${G.hints} kullanıldı`:`ipucu, ${left} hak kaldı`);
+  $('#skipBtn').hidden=!(on&&!G.tut&&left===0);
   $('#undoBtn').disabled=!on||!G.hist.length;$('#clearBtn').disabled=!on;
 }
 function guide(){
@@ -634,13 +644,24 @@ $('#hintBtn').onclick=()=>{
   if(!G.on||G.done||G.tut)return;
   const h=KN.hint(G.c,hintState()),sig=stateSig();
   const lvl=G.hSig===sig?2:1;
-  if(lvl===1&&h.kind!=='bitti')G.hints++;
+  if(lvl===1&&hintsLeft()===0)return;
+  if(lvl===1&&h.kind!=='bitti'){G.hints++;if(hintsLeft()===0)toast('ipucu hakkın bitti. takılırsan vakayı atlayabilirsin.')}
   G.hSig=sig;
   setStatus(lc(lvl===1?h.short:(h.long||h.short)),h.wrong?'warn':'go');
   const keys=[...(h.cells||[]),...(h.sus||[]).map(susKey),...(h.focusSus||[]).map(susKey)];
   updateTools();
   setFlash([...new Set(keys)],!!h.wrong);
 };
+// vakayı atla: çözülmüş sayılmaz, listede "atlandı" görünür; dönünce kalan hakla sürer
+$('#skipBtn').onclick=()=>openSheet(`<div class="grab"></div><h3>vaka atlansın mı?</h3><p>${G.c.daily?'çözülmüş sayılmaz, seri bozulabilir. bugün içinde dönüp yeniden çözebilirsin.':'çözülmüş sayılmaz. listeden dönüp yeniden çözebilirsin.'}</p><div class="acts"><button class="btn ink grow" type="button" id="skOk">vakayı atla</button><button class="btn" type="button" id="skNo">vazgeç</button></div>`,()=>{
+  $('#skNo').onclick=closeSheet;
+  $('#skOk').onclick=()=>{
+    const C=G.c,k=C.no,prev=store[k];
+    if(!(prev&&prev.done)){store[k]={done:false,time:elapsed(),err:G.err,hints:G.hints};save()}
+    stopTimer();const i=G.i;G=null;closeSheet();
+    nav(!C.daily&&i+1<CASES.length?'vaka-'+(i+2):'');
+  };
+},true);
 $('#undoBtn').onclick=()=>{const s=G.hist.pop();if(!s)return;G.police=s.police;G.cross=s.cross;G.inn=s.inn;G.pick=s.pick;G.virt=new Set();changed();redraw()};
 $('#clearBtn').onclick=()=>{snap();G.police=new Set();G.cross=new Set();G.inn=new Set();G.pick=null;G.virt=new Set();changed();redraw();setStatus('tahta temizlendi. geri almak için ↶ düğmesine bas.')};
 $('#rulesBtn').onclick=()=>openSheet(`<div class="grab"></div><h3>kurallar</h3>${rulesHTML()}<p>polisleri boş karelere yerleştir, katili seç, kontrol et. her vakanın tek çözümü var; tahmin gerekmez.</p><div class="acts"><button class="btn ink grow" type="button" id="rOk">tamam</button></div>`,()=>{$('#rOk').onclick=closeSheet},true);
