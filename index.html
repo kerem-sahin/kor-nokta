@@ -573,12 +573,12 @@ function elapsed(){return G?G.base+(G.startAt?Math.floor((Date.now()-G.startAt)/
 function openCase(i,dc){
   const c=dc||CASES[i],back=G&&G.on&&!G.done&&G.c.no===c.no;
   const sk=store[c.no]&&!store[c.no].done?store[c.no]:null;
-  if(!back)G={i,c,N:c.N,cap:hintCap(c),police:new Set(),cross:new Set(),inn:new Set(),pick:null,virt:new Set(),err:sk?sk.err:0,hints:sk?sk.hints:0,base:0,startAt:null,on:false,done:false,flash:null,focus:null,hSig:null,hist:[],tut:false,tutPre:[],tutPreI:0,tutSig:null,tutN:0};
+  if(!back)G={i,c,N:c.N,cap:hintCap(c),police:new Set(),cross:new Set(),inn:new Set(),pick:null,virt:new Set(),err:sk?sk.err:0,hints:sk?sk.hints:0,base:sk?sk.time||0:0,startAt:null,on:false,done:false,flash:null,focus:null,hSig:null,hist:[],tut:false,tutPre:[],tutPreI:0,tutSig:null,tutN:0};
   $('#vCase').hidden=false;
   $('#cK').textContent=`${c.daily?'günün vakası':'vaka '+pad(c.no)} · ${c.N}×${c.N} · ${c.k} ${c.chief?'şef':'polis'}`;$('#cTitle').textContent=c.title;
   $('#legend').hidden=!(c.intro||c.chief||c.W||solvedCount()<5);renderLegend();
   if(back){$('#coach').hidden=!G.tut;$('#status').hidden=G.tut;runTimer();redraw();return}
-  $('#sTime').textContent='0:00';
+  $('#sTime').textContent=fmt(G.base); // atlanan vakada süre kaldığı yerden
   $('#stage').classList.add('pre');$('#cover').hidden=false;
   $('#coach').hidden=true;$('#status').hidden=false;
   setStatus(c.chief?`bu gece ${c.k} şef var: düz ve çapraz bakarlar. hazır olduğunda dosyayı aç.`:c.W?`bu gece ${c.k} polis var. duvarlar görüşü keser. hazır olduğunda dosyayı aç.`:`bu gece ${c.k} polis var. hazır olduğunda dosyayı aç.`);

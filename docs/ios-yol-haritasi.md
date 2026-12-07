@@ -79,7 +79,7 @@ Tasarım dili: **riso baskı** (3 Aralık 2026'da yenilendi, canlıda). Kurallar
   - Hafif haptik geri bildirim.
 - Üst bilgi satırı: vaka adı, N×N, k polis, süre (süre "dosyayı aç" ile başlar).
 - "kontrol et": yanlışta hangi kuralın bozulduğunu söyler (`check` metinleri web'dekiyle aynı).
-- İpucu: iki seviye, sınırsız ama sayılır; vurgu bir sonraki hamleye kadar kalır.
+- İpucu: iki seviye; hak zorluğa göre (kolay 2, orta 3, zor 4, giriş vakalarında sınırsız), aynı duruma ikinci basış bedava; hak bitince vaka atlanabilir. Vurgu bir sonraki hamleye kadar kalır.
 - Çözünce "dosya kapandı" damgası, istatistik, paylaşım metni. Paylaşım metni web'dekiyle aynı (emojisiz), cevap vermez.
 - Erişilebilirlik:
   - VoiceOver her kare için "satır 3, sütun 5, şüpheli B, görüldü" gibi okusun.
