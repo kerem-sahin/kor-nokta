@@ -1,0 +1,83 @@
+rules_version = '2';
+// kör nokta sıralama kuralları. Firebase konsolu → Firestore → Rules sekmesine olduğu gibi yapıştırılır.
+// puanı tarayıcı hesaplar; buradaki kurallar sınırları korur: vaka başına tek kayıt, en fazla 350 puan,
+// toplam yalnızca bir çözüm kaydıyla birlikte ve tam o kadar artar, günün vakası yalnızca kendi gününde.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function uref(uid) { return /databases/$(db)/documents/users/$(uid); }
+    function sref(uid, c) { return /databases/$(db)/documents/solves/$(uid + '_' + c); }
+    function validName(n) { return n is string && n.matches('^[a-z0-9çğıöşü_.]{3,16}$'); }
+    // gün dizesi (YYYY-MM-DD) istek saatine yakın mı: her saat dilimini kapsayacak pay
+    function nearToday(d) {
+      let t = timestamp.date(int(d[0:4]), int(d[5:7]), int(d[8:10]));
+      return request.time > t - duration.value(14, 'h') && request.time < t + duration.value(38, 'h');
+    }
+
+    match /names/{n} {
+      allow read: if true;
+      allow create: if signed() && validName(n)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && !exists(uref(request.auth.uid))
+        && getAfter(uref(request.auth.uid)).data.name == n;
+      allow delete: if signed() && resource.data.uid == request.auth.uid
+        && !existsAfter(uref(request.auth.uid));
+    }
+
+    match /users/{uid} {
+      allow read: if true;
+      allow create: if signed() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'total', 'solves', 'time', 'last', 'at'])
+        && validName(request.resource.data.name)
+        && request.resource.data.total == 0 && request.resource.data.solves == 0
+        && request.resource.data.time == 0 && request.resource.data.last == ''
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(db)/documents/names/$(request.resource.data.name)).data.uid == uid;
+      // toplam yalnızca aynı anda yazılan yeni bir çözüm kaydı kadar artar
+      allow update: if signed() && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['total', 'solves', 'time', 'last', 'at'])
+        && request.resource.data.at == request.time
+        && request.resource.data.solves == resource.data.solves + 1
+        && !exists(sref(uid, request.resource.data.last))
+        && existsAfter(sref(uid, request.resource.data.last))
+        && request.resource.data.total == resource.data.total + getAfter(sref(uid, request.resource.data.last)).data.score
+        && request.resource.data.time == resource.data.time + getAfter(sref(uid, request.resource.data.last)).data.time;
+      allow delete: if signed() && uid == request.auth.uid
+        && !existsAfter(/databases/$(db)/documents/names/$(resource.data.name));
+    }
+
+    // e-posta ve duyuru izni: yalnızca sahibi okur ve yazar, sıralamada görünmez
+    match /private/{uid} {
+      allow read, delete: if signed() && uid == request.auth.uid;
+      allow create, update: if signed() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['mail', 'news', 'at'])
+        && request.resource.data.mail == request.auth.token.email
+        && request.resource.data.news is bool
+        && request.resource.data.at == request.time;
+    }
+
+    match /solves/{id} {
+      allow read: if true;
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'case', 'score', 'time', 'day', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.case is string
+        && request.resource.data.case.matches('^([0-9]{1,4}|d[0-9]{4}-[0-9]{2}-[0-9]{2})$')
+        && id == request.auth.uid + '_' + request.resource.data.case
+        && request.resource.data.score is int
+        && request.resource.data.score >= 20 && request.resource.data.score <= 350
+        && request.resource.data.time is int
+        && request.resource.data.time >= 0 && request.resource.data.time <= 86400
+        && request.resource.data.at == request.time
+        && request.resource.data.name == get(uref(request.auth.uid)).data.name
+        && (request.resource.data.day == null
+            || (request.resource.data.day is string
+                && request.resource.data.case == 'd' + request.resource.data.day
+                && nearToday(request.resource.data.day)))
+        && getAfter(uref(request.auth.uid)).data.last == request.resource.data.case;
+      allow delete: if signed() && resource.data.uid == request.auth.uid
+        && !existsAfter(uref(request.auth.uid));
+    }
+  }
+}

@@ -124,6 +124,34 @@ h1,h2,h3{text-wrap:balance}
 .sw{width:51px;height:31px;border-radius:16px;background:var(--line);position:relative;transition:background .2s}
 .sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .2s}
 [aria-checked="true"] .sw{background:var(--acc)}[aria-checked="true"] .sw::after{transform:translateX(20px)}
+/* sıralama */
+.lb-tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);width:max-content;max-width:100%}
+.lb-tabs button{min-height:38px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--ink-2)}
+.lb-tabs button[aria-selected="true"]{background:var(--g);color:var(--paper)}
+.lb-note{margin:12px 0 0;color:var(--ink-2);font-size:14px}
+.lb-list{list-style:none;margin:14px 0 0;padding:0}
+.lb-row{display:flex;align-items:center;gap:14px;min-height:56px;border-bottom:1px solid var(--line)}
+.lb-row.me{background:var(--card);border-radius:12px;border-bottom-color:transparent;padding:0 10px;margin:0 -10px}
+.lb-n{width:2.2em;text-align:right;font-weight:700;color:var(--pencil)}
+.lb-row.me .lb-n{color:var(--ink)}
+.lb-av{flex:none;width:30px;height:30px;border-radius:7px;background:color-mix(in srgb,var(--g) 7%,transparent)}
+.lb-row.me .lb-av{background:var(--paper)}
+.lb-who{flex:1;min-width:0;display:flex;flex-direction:column}
+.lb-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-who span{font-size:12.5px;color:var(--pencil)}
+.lb-p{font:700 20px/1 var(--sans);letter-spacing:-.02em}
+.lb-empty,.lb-gap{padding:16px 0;color:var(--pencil);font-size:14px}
+.lb-gap{padding:4px 0 4px 1.2em}
+.lb-acts{margin-top:14px}
+.lb-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lb-form input{flex:1 1 200px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.lb-form input:focus{outline:none;border-color:var(--g)}
+.lb-chk{display:flex;gap:10px;align-items:flex-start;width:100%;margin-top:6px;font-size:14px;color:var(--ink-2);cursor:pointer}
+.lb-chk input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--g)}
+.lb-form .lb-note{width:100%;margin-top:2px;font-size:13px}
+.lb-note a{color:var(--ink);text-underline-offset:3px}
+.rk{margin:10px 0 0;font-size:14px;color:var(--ink-2)}.rk b{color:var(--ink)}
+.rk button{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
 /* vaka */
 .meta{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 0 14px}
@@ -244,6 +272,7 @@ h1,h2,h3{text-wrap:balance}
     <nav class="links" aria-label="menü">
       <button type="button" id="navCases">vakalar</button>
       <button type="button" id="navHow">nasıl oynanır</button>
+      <button type="button" id="navRank">sıralama</button>
       <button type="button" id="navMe">profil</button>
     </nav>
   </header>
@@ -272,12 +301,18 @@ h1,h2,h3{text-wrap:balance}
     <h2 class="head">ayarlar</h2>
     <button class="link" type="button" role="switch" id="themeBtn" aria-checked="false">koyu tema<span class="sw"></span></button>
     <h2 class="head">kör nokta</h2>
+    <button class="link" type="button" id="meRank">sıralama<span class="ar" aria-hidden="true">→</span></button>
     <button class="link" type="button" id="meHow">nasıl oynanır<span class="ar" aria-hidden="true">→</span></button>
     <button class="link" type="button" id="meAbout">hakkında<span class="ar" aria-hidden="true">→</span></button>
     <a class="link" href="gizlilik/">gizlilik<span class="ar" aria-hidden="true">→</span></a>
   </section>
 
   <section id="vHow" class="page how" hidden></section>
+
+  <section id="vRank" class="page" hidden>
+    <h1>sıralama</h1>
+    <div id="rankBody"></div>
+  </section>
 
   <section id="vAbout" class="page about" hidden>
     <h1>hakkında</h1>
@@ -286,8 +321,8 @@ h1,h2,h3{text-wrap:balance}
     <p>fikir üç simgeyle başladı: kare polis, üçgen şüpheli, yuvarlak kurban. kurallar birkaç kez baştan yazıldı; arkadaşlarla oynanan denemelerden geçen sürüm bu.</p>
     <h2>vakalar nasıl hazırlanıyor</h2>
     <p>vakaları bir program üretiyor ve her birini tek tek kontrol ediyor: tek bir çözümü var ve tahmin etmeden, adım adım mantıkla çözülebiliyor. bu şartı sağlamayan vaka atılıyor. zorluk, “şuraya polis koyarsam ne olur?” diye kaç kez düşünmen gerektiğine göre ayarlanıyor.</p>
-    <h2>reklam yok, hesap yok</h2>
-    <p>ilerlemen ve serin yalnızca bu tarayıcıda saklanıyor, hiçbir yere gönderilmiyor.</p>
+    <h2>reklam yok, hesap zorunlu değil</h2>
+    <p>ilerlemen ve serin bu tarayıcıda saklanıyor. yalnızca sıralamaya katılırsan adın ve puanların sunucuya gönderiliyor.</p>
     <h2>iletişim</h2>
     <p id="aboutMail" hidden>bir vakada hata mı buldun, bir fikrin mi var? <a id="aboutMailA" href="#"></a></p>
     <div class="links"><a href="https://kerem-sahin.github.io/" target="_blank" rel="noopener">kerem-sahin.github.io</a><a href="https://github.com/kerem-sahin" target="_blank" rel="noopener">github</a></div>
@@ -324,6 +359,8 @@ h1,h2,h3{text-wrap:balance}
 <script src="sefler.js?v=1"></script>
 <script src="duvarlar.js?v=2"></script>
 <script src="daily.js?v=23ae0af7"></script>
+<script src="score.js?v=1"></script>
+<script type="module" src="lider.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -351,9 +388,10 @@ const AY=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos',
 const GUN=['pazar','pazartesi','salı','çarşamba','perşembe','cuma','cumartesi'];
 const dKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dayNo=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
-function todayCase(){
+function todayCase(){return dayCase(new Date())}
+function dayCase(now){
   if(!DAILY||!DAILY.cases.length)return null;
-  const now=new Date(),[y,m,dd]=DAILY.start.split('-').map(Number);
+  const [y,m,dd]=DAILY.start.split('-').map(Number);
   let i=dayNo(now)-Math.round(Date.UTC(y,m-1,dd)/864e5);
   i=((i%DAILY.cases.length)+DAILY.cases.length)%DAILY.cases.length;
   const c=DAILY.cases[i];
@@ -367,6 +405,7 @@ function streak(){
   return n;
 }
 const solvedCount=()=>Object.values(store).filter(v=>v&&v.done).length;
+const totalScore=()=>Object.values(store).reduce((s,v)=>s+(v&&typeof v==='object'&&v.done===true&&Number.isFinite(v.score)?v.score:0),0);
 if(!store.seen)store.seen={};
 
 /* ---------- çizim parçaları (100 birimlik kare) ---------- */
@@ -437,16 +476,17 @@ function route(){
   const h=location.hash?location.hash.slice(1):curHash;
   stopTimer();closeSheet();clearTimeout(flashT);
   if(G&&G.startAt){G.base=elapsed();G.startAt=null} // yarım vaka: süre durur, geri dönünce sürer
-  ['vHome','vMe','vHow','vCase','vAbout'].forEach(id=>$('#'+id).hidden=true);
+  ['vHome','vMe','vHow','vCase','vAbout','vRank'].forEach(id=>$('#'+id).hidden=true);
   heroT.forEach(clearTimeout);
-  const tab=h==='profil'?'#navMe':h==='nasil'?'#navHow':h===''?'#navCases':'';
-  ['#navCases','#navHow','#navMe'].forEach(n=>n===tab?$(n).setAttribute('aria-current','page'):$(n).removeAttribute('aria-current'));
+  const tab=h==='profil'?'#navMe':h==='nasil'?'#navHow':h==='siralama'?'#navRank':h===''?'#navCases':'';
+  ['#navCases','#navHow','#navRank','#navMe'].forEach(n=>n===tab?$(n).setAttribute('aria-current','page'):$(n).removeAttribute('aria-current'));
   const m=h.match(/^vaka-(\d+)$/);
   if(m&&CASES[+m[1]-1]){openCase(+m[1]-1)}
   else if(h==='gun'&&todayCase()){openCase(-1,todayCase())}
   else if(h==='nasil'){renderHow();$('#vHow').hidden=false}
   else if(h==='profil'){renderMe();$('#vMe').hidden=false}
   else if(h==='hakkinda'){$('#vAbout').hidden=false}
+  else if(h==='siralama'){$('#vRank').hidden=false;if(window.KN_LB)window.KN_LB.render();else $('#rankBody').innerHTML='<p class="lb-note">yükleniyor…</p>'}
   else{renderHome();$('#vHome').hidden=false}
   window.scrollTo(0,0);
 }
@@ -455,6 +495,8 @@ $('#homeLink').onclick=e=>{e.preventDefault();nav('')};
 $('#navHow').onclick=()=>nav('nasil');
 $('#aboutLink').onclick=e=>{e.preventDefault();nav('hakkinda')};
 $('#navMe').onclick=()=>nav('profil');
+$('#navRank').onclick=()=>nav('siralama');
+$('#meRank').onclick=()=>nav('siralama');
 $('#meHow').onclick=()=>nav('nasil');
 $('#meAbout').onclick=()=>nav('hakkinda');
 /* iletişim e-postası: boşsa satır gizli kalır */
@@ -468,6 +510,17 @@ $('#ctaStart').onclick=()=>{const g=half();if(g){nav(g.c.daily?'gun':'vaka-'+(g.
 /* ---------- ana sayfa ---------- */
 // zorluk 1-3: varsayım ("ya şöyleyse") adımı ve polis sayısına göre
 const caseLvl=c=>c.trials>=2?3:(c.trials===1||c.k>=3)?2:1;
+// puan sisteminden önce kapanan dosyalara kayıtlı süre/hata/ipucundan puan yaz (bir kez)
+(function(){
+  let ch=false;
+  for(const [k,v] of Object.entries(store)){
+    if(!v||typeof v!=='object'||v.done!==true||Number.isFinite(v.score))continue;
+    const m=/^d(\d{4})-(\d\d)-(\d\d)$/.exec(k),c=m?dayCase(new Date(+m[1],m[2]-1,+m[3])):CASES.find(x=>String(x.no)===k);
+    if(!c)continue;
+    v.score=window.KN_SCORE({lvl:caseLvl(c),err:v.err,hints:v.hints,time:v.time});ch=true;
+  }
+  if(ch)save();
+})();
 // ipucu hakkı zorluğa göre: kolay 2, orta 3, zor 4; giriş vakalarında sınır yok (null)
 const hintCap=c=>c.intro?null:[2,2,3,4][caseLvl(c)];
 const hintsLeft=()=>G.cap==null?null:Math.max(0,G.cap-G.hints);
@@ -521,7 +574,7 @@ function renderMe(){
     const on=store['d'+dKey(d)]&&store['d'+dKey(d)].done;if(on)n++;
     w+=`<span class="${on?'on ':''}${b?'':'now'}"><i></i>${ad[d.getDay()]}</span>`;
   }
-  $('#streakCard').innerHTML=`<div class="big num"><div><b>${streak()}</b>gün seri</div><div><b>${solvedCount()}</b>kapanan dosya</div></div><div class="week" role="img" aria-label="son yedi günde ${n} günün vakası çözüldü">${w}</div>`;
+  $('#streakCard').innerHTML=`<div class="big num"><div><b>${streak()}</b>gün seri</div><div><b>${solvedCount()}</b>kapanan dosya</div><div><b>${totalScore()}</b>toplam puan</div></div><div class="week" role="img" aria-label="son yedi günde ${n} günün vakası çözüldü">${w}</div>`;
 }
 $('#todayCard').onclick=()=>nav('gun');
 $('#caseList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)nav('vaka-'+(+b.dataset.i+1))});
@@ -750,25 +803,38 @@ function endTut(){
 function win(){
   if(G.tut){store.seen['t'+G.c.no]=1;endTut()}
   G.done=true;G.focus=null;G.flash=null;clearTimeout(flashT);G.base=elapsed();G.startAt=null;stopTimer();
-  const C=G.c,t=G.base,prev=store[C.no],kn=L[G.pick];
-  store[C.no]={done:true,time:prev&&prev.done?Math.min(prev.time,t):t,err:G.err,hints:G.hints};save();
+  const C=G.c,t=G.base,prev=store[C.no],kn=L[G.pick],pts=window.KN_SCORE({lvl:caseLvl(C),err:G.err,hints:G.hints,time:t});
+  store[C.no]={done:true,time:prev&&prev.done?Math.min(prev.time,t):t,err:G.err,hints:G.hints,score:prev&&prev.done?Math.max(prev.score||0,pts):pts};save();
   draw();updateTools();
   $('#sTime').textContent=fmt(t);
   setStatus(`dosya kapandı. katil ${kn}: onu da kurbanı da hiçbir polis görmedi.`,'go');
   const next=C.daily?null:CASES[G.i+1],sr=C.daily?streak():0;
+  // sıralama: girişliyse puanı gönder (her vaka sunucuda yalnızca ilk çözümde sayılır)
+  const LB=window.KN_LB,sv={key:C.no,score:pts,time:t,daily:!!C.daily},lb=LB&&LB.ready&&LB.signedIn()?LB.solved(sv).catch(()=>null):null;
   const share=[`kör nokta · ${C.daily?C.title:'vaka '+pad(C.no)+' «'+C.title+'»'}`,
-    `katil bulundu · ${fmt(t)}`,
+    `katil bulundu · ${fmt(t)} · ${pts} puan`,
     `${G.err?G.err+' hata':'ilk denemede'} · ${G.hints?G.hints+' ipucu':'ipucusuz'}${C.intro?'':' · zorluk '+'●'.repeat(caseLvl(C))+'○'.repeat(3-caseLvl(C))}`,
     ...(sr>1?[`${sr} gün üst üste`]:[]),
     SITE].join('\n');
   setTimeout(()=>{if(!G||!G.done||G.c!==C||$('#vCase').hidden)return;openSheet(`<div class="grab"></div><h3>dosya kapandı.</h3>
     <p>katil ${kn}: onu da kurbanı da hiçbir polis görmedi.</p>
-    <div class="stats num"><div><b>${fmt(t)}</b>süre</div><div><b>${G.err}</b>hata</div><div><b>${G.hints}</b>ipucu</div>${C.daily?`<div><b>${sr}</b>gün seri</div>`:''}</div>
+    <div class="stats num"><div><b>${pts}</b>puan</div><div><b>${fmt(t)}</b>süre</div><div><b>${G.err}</b>hata</div><div><b>${G.hints}</b>ipucu</div>${C.daily?`<div><b>${sr}</b>gün seri</div>`:''}</div>
+    <p class="rk" id="sRank" hidden></p>
     <div class="share" id="shareTxt">${share.replace(/</g,'&lt;')}</div>
     <div class="acts">${next?`<button class="btn ink grow" type="button" id="sNext">sonraki vaka</button>`:`<button class="btn ink grow" type="button" id="sHome">${C.daily?'yarın yeni vaka':'bütün dosyalar kapandı'}</button>`}<button class="btn" type="button" id="sCopy"><svg class="ico"><use href="#i-copy"/></svg>kopyala</button></div>`,()=>{
       $('#sCopy').onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>toast('kopyalandı.'),()=>toast('metni seçip kopyala.'))}catch(e){toast('metni seçip kopyala.')}};
       if(next)$('#sNext').onclick=()=>nav('vaka-'+(G.i+2));else $('#sHome').onclick=()=>nav('');
+      rankLine(C,lb,sv);
     },true)},1100);
+}
+// sonuç ekranındaki sıralama satırı. giriş vaka sırasında tamamlandıysa puanı şimdi gönderir.
+function rankLine(C,lb,sv){
+  const el=$('#sRank'),LB=window.KN_LB;if(!el||!C.daily||!LB||!LB.ready)return;
+  const go=h=>{el.innerHTML=h;el.hidden=false;const b=$('#sJoin');if(b)b.onclick=()=>nav('siralama')};
+  if(!lb&&LB.signedIn())lb=LB.solved(sv).catch(()=>null);
+  if(!lb){go(`bugün çözenler arasında kaçıncı olduğunu gör: <button type="button" id="sJoin">sıralamaya katıl</button>`);return}
+  el.innerHTML='sıran hesaplanıyor…';el.hidden=false;
+  lb.then(r=>{if(!el.isConnected)return;go(r?`bugün çözen ${r.count} kişi arasında <b>${r.rank}.</b> sıradasın.`:`<button type="button" id="sJoin">günün sıralamasına bak</button>`)});
 }
 let sheetDismiss=false;
 function openSheet(h,bind,dismiss){$('#sheet').innerHTML=h;$('#sheetBg').hidden=false;sheetDismiss=!!dismiss;if(bind)bind();const b=$('#sheet').querySelector('button');if(b)b.focus({preventScroll:true})}
