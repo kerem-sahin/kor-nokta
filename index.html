@@ -85,22 +85,39 @@ h1,h2,h3{text-wrap:balance}
 .today .sr{display:block;margin-top:12px;color:rgba(244,244,244,.75)}
 .today .go{display:flex;width:max-content;align-items:center;gap:8px;margin-top:16px;font-weight:600;font-size:14px;color:var(--acc)}
 .today .go .ico{width:16px;height:16px}
-.grp{margin-top:36px}
-.fhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink-2)}
-.fhead h2 .gico{width:16px;height:16px;margin-right:8px;vertical-align:-1px}
-.gnote{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.cont{width:100%;margin-top:32px;justify-content:space-between}
+.cont .ico{width:16px;height:16px}
+.cont span{overflow:hidden;text-overflow:ellipsis}
+#caseList .groups{margin-top:16px;border-top:1px solid var(--line)}
+.grp{border-bottom:1px solid var(--line)}
+.ghead{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 2px;text-align:left;font-size:13px;color:var(--ink-2)}
+.ghead .gn{display:flex;flex-direction:column;gap:2px;width:122px;flex:none}
+.ghead .gn b{font:700 18px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.ghead .gn .gico{width:14px;height:14px;margin-right:7px;vertical-align:-1px}
+.ghead .gl{font-size:12.5px;white-space:nowrap}
+.ghead .bar{flex:1;min-width:36px;margin:0}
+.ghead .gc{white-space:nowrap;width:92px;flex:none;text-align:right}
+.ghead .chev{width:16px;height:16px;flex:none;stroke:var(--ink-2);transition:transform .25s}
+.ghead[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.ghead:hover .gn b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.gpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.gpanel>div{min-height:0;overflow:hidden}
+.grp.open .gpanel{grid-template-rows:1fr}
+.gpanel .tiles{padding:2px 0 20px}
+.gnote{margin:0 0 12px;font-size:13px;color:var(--ink-2)}
 .fhead h2,.head{margin:0;font:700 21px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink)}
 .bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:10px 0 14px}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--g)}
-.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{display:flex;flex-direction:column;width:100%;height:100%;padding:12px 10px 12px;border-radius:14px;background:var(--card);text-align:left;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s,transform .15s}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media (max-width:359px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{display:flex;flex-direction:column;width:100%;height:100%;padding:9px 7px 9px;border-radius:12px;background:var(--card);text-align:left;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s,transform .15s}
 .tile:hover{box-shadow:inset 0 0 0 1.5px var(--g);transform:translateY(-2px)}
-.tile .no{display:block;padding:0 3px 18px;font:700 38px/1 var(--sans);letter-spacing:-.05em;color:var(--ink)}
+.tile .no{display:block;padding:0 2px 12px;font:700 27px/1 var(--sans);letter-spacing:-.05em;color:var(--ink)}
 .tile.done .no{color:var(--pencil)}
-.tile .t{display:block;padding:0 3px;font:700 14px/1.2 var(--sans);letter-spacing:-.02em;margin-top:auto}
-.tile .s{padding:3px 3px 0;font-size:12px;color:var(--ink-2)}
+.tile .t{display:block;padding:0 2px;font:700 12.5px/1.2 var(--sans);letter-spacing:-.02em;margin-top:auto}
+.tile .s{padding:3px 2px 0;font-size:11px;color:var(--ink-2)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.tile .ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:5px}
+.tile .ok{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:4px}
 .band{display:block;color:inherit;text-decoration:none;margin-top:40px;padding:18px 20px;border-radius:18px;background:var(--paper-2);font-size:14px;color:var(--ink-2)}
 .band b{color:var(--ink)}
 .band .go{display:inline-block;margin-top:6px;font-weight:600;color:var(--ink)}
@@ -248,11 +265,16 @@ h1,h2,h3{text-wrap:balance}
   .demo-play{margin-top:0;grid-template-columns:250px 1fr;gap:24px;padding:24px;border-radius:24px;background:var(--card)}
   .today{padding:28px 32px}
   .today .t{font-size:34px}
-  .tiles{grid-template-columns:repeat(5,1fr);gap:14px}
-  .tile{padding:16px 14px 14px;border-radius:16px}
-  .tile .no{font-size:48px;padding-bottom:26px}
-  .tile .t{font-size:15.5px;padding:0 4px}
-  .tile .s{padding:3px 4px 0}
+  .tiles{grid-template-columns:repeat(8,1fr);gap:10px}
+  .tile{padding:12px 10px 11px;border-radius:14px}
+  .tile .no{font-size:34px;padding-bottom:16px}
+  .tile .t{font-size:13.5px}
+  .tile .s{font-size:12px}
+  .cont{width:auto;min-width:320px}
+  .ghead{gap:20px;min-height:64px}
+  .ghead .gn{flex-direction:row;align-items:baseline;gap:14px;width:300px;flex:none}
+  .ghead .gn b{font-size:21px}
+  .ghead .gc{width:110px;text-align:right}
   #vCase{display:grid;grid-template-columns:min(620px,calc(100vh - 150px)) minmax(330px,380px);grid-template-rows:auto auto auto auto auto 1fr;gap:0 48px;justify-content:center}
   .stage{grid-column:1;grid-row:1/7}
   .meta,.coach,.status,.tools,.stuck,.legend{grid-column:2}
@@ -575,15 +597,44 @@ function renderHome(){
   }
   let at=0;
   const isDone=c=>store[c.no]&&store[c.no].done;
-  $('#caseList').innerHTML=GROUPS.map(([name,cs])=>{
+  if(openG==null)openG=defaultGroup();
+  const nx=nextCase(),played=CASES.some(c=>store[c.no]);
+  const cont=nx<0?'':`<button class="btn ink cont" type="button" id="contBtn" data-i="${nx}"><span>${played?`devam et: ${pad(CASES[nx].no)} ${CASES[nx].title}`:'ilk vakayla başla'}</span>${ico('go')}</button>`;
+  $('#caseList').innerHTML=cont+'<div class="groups">'+GROUPS.map(([name,cs],gi)=>{
     const n=cs.filter(isDone).length,from=at;at+=cs.length;
-    const chief=cs[0]&&cs[0].chief,wall=cs[0]&&cs[0].W;
-    const gi=chief?P.chief(50,50):wall?P.wall(50,50,40):'',note=chief?'bütün polisler şef: düz ve çapraz, 8 yöne bakarlar.':wall?'duvarlar görüşü keser. duvara polis konamaz.':'';
-    return `<section class="grp${chief?' chief':''}"><div class="fhead"><h2>${gi?`<svg class="gico" viewBox="0 0 100 100" aria-hidden="true">${gi}</svg>`:''}${name}</h2><span class="num">${n===cs.length?'hepsi kapandı':n?`${n}/${cs.length} kapandı`:`${cs.length} vaka`}</span></div><div class="bar" aria-hidden="true"><i style="width:${n/cs.length*100}%"></i></div>${note?`<p class="gnote">${note}</p>`:''}<ul class="tiles">${cs.map((c,j)=>tile(c,from+j)).join('')}</ul></section>`;
-  }).join('');
+    const chief=cs[0]&&cs[0].chief,wall=cs[0]&&cs[0].W,open=gi===openG;
+    const ic=chief?P.chief(50,50):wall?P.wall(50,50,40):'',note=chief?'bütün polisler şef: düz ve çapraz, 8 yöne bakarlar.':wall?'duvarlar görüşü keser. duvara polis konamaz.':'';
+    return `<section class="grp${chief?' chief':''}${open?' open':''}"><h2 class="sr-only">${name}</h2><button class="ghead" type="button" id="gh${gi}" data-g="${gi}" aria-expanded="${open}" aria-controls="gp${gi}"><span class="gn"><b>${ic?`<svg class="gico" viewBox="0 0 100 100" aria-hidden="true">${ic}</svg>`:''}${name}</b><span class="gl">${lvlRange(cs)}</span></span><span class="bar" aria-hidden="true"><i style="width:${n/cs.length*100}%"></i></span><span class="gc num">${n===cs.length?'hepsi kapandı':n?`${n}/${cs.length} kapandı`:`${cs.length} vaka`}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="gpanel" id="gp${gi}" role="region" aria-labelledby="gh${gi}"${open?'':' inert'}><div>${note?`<p class="gnote">${note}</p>`:''}<ul class="tiles">${cs.map((c,j)=>tile(c,from+j)).join('')}</ul></div></div></section>`;
+  }).join('')+'</div>';
   const nd=CASES.filter(isDone).length;
   $('#ctaStart').textContent=half()?'kaldığın yerden devam':nd?'sıradaki vaka':'ilk vakayı aç';
   $('#ctaStart').hidden=nd===CASES.length&&!half();
+}
+// koleksiyon akordeonu: aynı anda tek açık. açılış: hatırlanan, yoksa bitmemiş vakası olan ilk koleksiyon, hepsi bittiyse kapalı
+let openG=null;
+function defaultGroup(){
+  let m=null;try{m=localStorage.getItem('kn_grp')}catch(e){}
+  const r=GROUPS.findIndex(g=>g[0]===m);if(r>=0)return r;
+  return GROUPS.findIndex(g=>g[1].some(c=>!(store[c.no]&&store[c.no].done)));
+}
+function setGroup(gi){
+  openG=gi;
+  try{gi<0?localStorage.removeItem('kn_grp'):localStorage.setItem('kn_grp',GROUPS[gi][0])}catch(e){}
+  document.querySelectorAll('#caseList .grp').forEach((el,i)=>{
+    const on=i===gi;el.classList.toggle('open',on);
+    el.querySelector('.ghead').setAttribute('aria-expanded',on);
+    el.querySelector('.gpanel').inert=!on;
+  });
+}
+function lvlRange(cs){
+  const ls=cs.map(c=>c.intro?0:caseLvl(c)),a=Math.min(...ls),b=Math.max(...ls),nm=l=>l?LVL[l]:'giriş';
+  return a===b?nm(a):`${nm(a)}–${nm(b)}`;
+}
+// sıradaki vaka: yarım bırakılan arşiv vakası, yoksa hiç açılmamış ilk vaka, yoksa çözülmemiş ilk vaka; hepsi bittiyse -1
+function nextCase(){
+  const g=half();if(g&&!g.c.daily)return g.i;
+  let n=CASES.findIndex(c=>!store[c.no]);if(n<0)n=CASES.findIndex(c=>!(store[c.no]&&store[c.no].done));
+  return n;
 }
 function tile(c,i){
   const st=store[c.no],done=st&&st.done;
@@ -602,7 +653,10 @@ function renderMe(){
   $('#streakCard').innerHTML=`<div class="big num"><div><b>${streak()}</b>gün seri</div><div><b>${solvedCount()}</b>kapanan dosya</div><div><b>${totalScore()}</b>toplam puan</div></div><div class="week" role="img" aria-label="son yedi günde ${n} günün vakası çözüldü">${w}</div><p class="snote">seri: günün vakasını art arda çözdüğün gün sayısı.</p>`;
 }
 $('#todayCard').onclick=()=>nav('gun');
-$('#caseList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)nav('vaka-'+(+b.dataset.i+1))});
+$('#caseList').addEventListener('click',e=>{
+  const h=e.target.closest('[data-g]');if(h){const gi=+h.dataset.g;setGroup(gi===openG?-1:gi);return}
+  const b=e.target.closest('[data-i]');if(b)nav('vaka-'+(+b.dataset.i+1));
+});
 
 /* ---------- kurallar ---------- */
 const RULE1='polis bulunduğu satır ve sütun boyunca görür. görüşü önüne çıkan ilk kişide durur: şüpheli, kurban ya da başka bir polis.';
