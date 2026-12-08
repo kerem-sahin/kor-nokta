@@ -17,11 +17,11 @@ service cloud.firestore {
       let t = dayOf(d);
       return request.time > t - duration.value(14, 'h') && request.time < t + duration.value(38, 'h');
     }
-    // geçerli vaka: arşivde 1–300 arası numara ya da günlük vakaların başladığı günden bugüne kadar bir gün.
+    // geçerli vaka: arşivde 15–300 arası numara (1–14 puansız giriş vakaları) ya da günlük vakaların başladığı günden bugüne kadar bir gün.
     // böylece bir hesabın yazabileceği kayıt sayısı sınırlı kalır (sahte numaralarla kota bitirilemez).
     function validCase(c) {
       return c is string && (
-        (c.matches('^[0-9]{1,3}$') && int(c) >= 1 && int(c) <= 300)
+        (c.matches('^[0-9]{1,3}$') && int(c) >= 15 && int(c) <= 300)
         || (c.matches('^d[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
             && dayOf(c[1:11]) >= timestamp.date(2026, 12, 1)
             && dayOf(c[1:11]) < request.time + duration.value(38, 'h')));

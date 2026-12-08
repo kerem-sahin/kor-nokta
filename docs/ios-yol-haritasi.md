@@ -6,7 +6,7 @@ Bu dosyayı okuyan Claude oturumu için yazıldı. Önceki konuşmayı görmüyo
 
 - **Oyun:** Web'de canlı: https://kerem-sahin.github.io/kor-nokta/
   - Repo: `kerem-sahin/kor-nokta` (GitHub Pages)
-  - Yerel kopya: `~/Desktop/KEREM/kor-nokta`
+  - Yerel kopya: `~/Developer/KEREM/kor-nokta`
 - **Kurallar ("gizli polis"):**
   - Tahtada şüpheliler ▲ ve kurban ● görünür.
   - Oyuncu k polisi ■ boş karelere yerleştirir ve katili seçer.
@@ -55,7 +55,7 @@ Tasarım dili: **riso baskı** (3 Aralık 2026'da yenilendi, canlıda). Kurallar
 ## 4. Yol haritası
 
 ### Aşama 0: Hazırlık (yarım gün)
-- Xcode projesi: `~/Desktop/KEREM/kor-nokta-ios/`, SwiftUI, iOS 17+.
+- Xcode projesi: `~/Developer/KEREM/kor-nokta-ios/`, SwiftUI, iOS 17+.
 - `cases.js` ve `daily.js` içeriğini JSON'a çeviren küçük bir node betiği (`tools/export-json.js`, web reposunda). Çıktı: `cases.json`, `daily.json`.
 - Uygulama adı kontrolü: App Store'da "kör nokta" adı müsait mi?
   - Yedek adlar: "Kör Nokta: Dedektif Bulmacası", "kör nokta · katili bul".
@@ -104,6 +104,7 @@ Tasarım dili: **riso baskı** (3 Aralık 2026'da yenilendi, canlıda). Kurallar
 - **Bildirim:** "bugünün vakası hazır" (yerel bildirim, saat seçilebilir, varsayılan kapalı; izin ilk çözümden sonra sorulsun).
 - **Widget:** günün vakasının mini tahtası ve seri.
 - **Game Center:** günlük süre sıralaması (isteğe bağlı).
+  - Karar (8 aralık 2026): iOS sıralaması web sıralamasından (Firebase) ayrı kalır, yalnızca Game Center. 1.1'e girmez, sonraki güncellemede gelir. Web sıralamasıyla birleştirme yok: Firebase girişi, sunucu koruması ve hesap silme yükü getirir.
 
 ### Aşama 5: Satın alma (StoreKit 2)
 - Tek non-consumable ürün: "tam sürüm".

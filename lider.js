@@ -121,6 +121,7 @@ async function syncAll() {
   for (const [k, v] of Object.entries(st)) {
     if (!v || typeof v !== 'object' || v.done !== true || !Number.isFinite(v.score) || up[k]) continue;
     if (!/^(\d{1,3}|d\d{4}-\d\d-\d\d)$/.test(k)) continue;
+    if (/^\d+$/.test(k) && +k <= 14) continue; // giriş vakaları puansız, sıralamaya girmez
     try { await syncOne(k, v.score, v.time); } catch (e) { /* kural reddi: geç */ }
   }
   render();
@@ -160,7 +161,7 @@ function renderRank() {
   el.innerHTML = `<div class="lb-tabs" role="tablist">
       <button type="button" role="tab" data-t="gun" aria-selected="${tab === 'gun'}">günün vakası</button>
       <button type="button" role="tab" data-t="genel" aria-selected="${tab === 'genel'}">genel</button></div>
-    <p class="lb-note">${tab === 'gun' ? 'bugünün vakasını bugün çözenler. gece yarısı yenilenir.' : 'arşiv ve günün vakalarından gelen bütün puanlar. her vaka yalnızca ilk çözümde sayılır.'}</p>
+    <p class="lb-note">${tab === 'gun' ? 'bugünün vakasını bugün çözenler. gece yarısı yenilenir.' : 'arşiv ve günün vakalarından gelen bütün puanlar. her vaka yalnızca ilk çözümde sayılır; giriş vakaları (1–14) sayılmaz.'}</p>
     <ol class="lb-list" id="lbList"><li class="lb-empty">yükleniyor…</li></ol>
     <div id="lbAcc">${rankAccHtml()}</div>
     <p class="lb-note lb-rc">sıralama kötüye kullanıma karşı reCAPTCHA ile korunuyor; Google'ın <a href="https://policies.google.com/privacy?hl=tr" target="_blank" rel="noopener">gizlilik politikası</a> ve <a href="https://policies.google.com/terms?hl=tr" target="_blank" rel="noopener">hizmet şartları</a> geçerli.</p>`;

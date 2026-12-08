@@ -56,19 +56,20 @@ await t('ad kaydı tek başına yazılamaz (hesapsız ad kapma)', async () => { 
 
 console.log('puan gönderme');
 let s = await fresh();
-await t('arşiv vakası kabul edilir', async () => { await assertSucceeds(solve(s.a, 'alice', 'alice', '12', 150, 40)); });
+await t('arşiv vakası kabul edilir', async () => { await assertSucceeds(solve(s.a, 'alice', 'alice', '32', 150, 40)); });
+await t('giriş vakası (1–14) reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '14', 150, 40)); });
 await t('toplam doğru artar', async () => { const u = (await getDoc(doc(s.a, 'users', 'alice'))).data(); if (u.total !== 150 || u.solves !== 1 || u.time !== 40) throw new Error(JSON.stringify(u)); });
-await t('aynı vaka ikinci kez sayılmaz', async () => { await assertFails(solve(s.a, 'alice', 'alice', '12', 300, 5)); });
-await t('351 puan reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '13', 351, 5)); });
-await t('19 puan reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '13', 19, 5)); });
-await t('küsuratlı puan reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '13', 100.5, 5)); });
-await t('negatif süre reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '13', 100, -1)); });
+await t('aynı vaka ikinci kez sayılmaz', async () => { await assertFails(solve(s.a, 'alice', 'alice', '32', 300, 5)); });
+await t('351 puan reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '33', 351, 5)); });
+await t('19 puan reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '33', 19, 5)); });
+await t('küsuratlı puan reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '33', 100.5, 5)); });
+await t('negatif süre reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '33', 100, -1)); });
 await t('geçersiz vaka anahtarı reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '../users/bob', 100, 5)); });
 await t('olmayan arşiv vakası (301) reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '301', 100, 5)); });
 await t('dört haneli vaka numarası reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '9999', 100, 5)); });
 await t('sıfır numaralı vaka reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '0', 100, 5)); });
 await t('86.401 saniye reddedilir', async () => { await assertFails(solve(s.a, 'alice', 'alice', '23', 100, 86401)); });
-await t('toplam güncellenmeden çözüm yazılamaz', async () => { await assertFails(solve(s.a, 'alice', 'alice', '14', 100, 5, null, { noUser: true })); });
+await t('toplam güncellenmeden çözüm yazılamaz', async () => { await assertFails(solve(s.a, 'alice', 'alice', '34', 100, 5, null, { noUser: true })); });
 await t('çözümsüz toplam artırılamaz', async () => { await assertFails(updateDoc(doc(s.a, 'users', 'alice'), { total: increment(300), solves: increment(1), time: increment(5), last: '15', at: serverTimestamp() })); });
 await t('toplam puandan fazla artırılamaz', async () => { await assertFails(solve(s.a, 'alice', 'alice', '16', 100, 5, null, { total: 999 })); });
 await t('ad değiştirilemez', async () => { await assertFails(updateDoc(doc(s.a, 'users', 'alice'), { name: 'yeni.ad' })); });
@@ -119,13 +120,13 @@ await t('tek kayıt herkese açık', async () => { await assertSucceeds(getDoc(d
 
 console.log('hesap silme');
 s = await fresh();
-await solve(s.a, 'alice', 'alice', '1', 100, 10);
+await solve(s.a, 'alice', 'alice', '31', 100, 10);
 await t('hesap kendi çözümlerini 50şer listeler', async () => { await assertSucceeds(getDocs(query(collection(s.a, 'solves'), where('uid', '==', 'alice'), limit(50)))); });
 await t('hesap dururken ad silinemez', async () => { await assertFails(deleteDoc(doc(s.a, 'names', 'alice'))); });
-await t('hesap dururken çözüm silinemez (tekrar puan alma)', async () => { await assertFails(deleteDoc(doc(s.a, 'solves', 'alice_1'))); });
+await t('hesap dururken çözüm silinemez (tekrar puan alma)', async () => { await assertFails(deleteDoc(doc(s.a, 'solves', 'alice_31'))); });
 await t('her şey birlikte silinir', async () => {
   const b = writeBatch(s.a);
-  b.delete(doc(s.a, 'solves', 'alice_1')); b.delete(doc(s.a, 'names', 'alice')); b.delete(doc(s.a, 'private', 'alice')); b.delete(doc(s.a, 'users', 'alice'));
+  b.delete(doc(s.a, 'solves', 'alice_31')); b.delete(doc(s.a, 'names', 'alice')); b.delete(doc(s.a, 'private', 'alice')); b.delete(doc(s.a, 'users', 'alice'));
   await assertSucceeds(b.commit());
 });
 await t('silinen ad yeniden alınabilir', async () => { await assertSucceeds(register(db('yeni'), 'yeni', 'alice')); });

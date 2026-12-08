@@ -1,11 +1,12 @@
 // JS çözücünün (solver.js) referans çıktısını yazar: iOS'taki Swift motoru (Engine.swift) bununla birebir karşılaştırılır.
 // Kullanım: node tools/export-fixtures.js [çıktı dosyası]
 //   varsayılan: ../kor-nokta-ios/KorNoktaEngine/Tests/KorNoktaEngineTests/fixtures.json
-// Kapsam: 14 vaka + bütün günler için solve ve grade; birkaç ara durumda hint, check ve sightOf.
+// Kapsam: 14 vaka + bütün günler + şef/duvar vakaları (web'deki 16 ve iOS tam sürümündeki devamları)
+// için solve ve grade; birkaç ara durumda hint, check ve sightOf.
 // Rastgele durumlar sabit tohumla üretilir: betik her çalıştığında aynı dosyayı yazar.
 const fs = require('fs'), path = require('path');
 const KN = require('../solver.js');
-const { cases, daily } = require('./export-json.js');
+const { cases, daily, load } = require('./export-json.js');
 const ROOT = path.join(__dirname, '..');
 
 const copy = o => JSON.parse(JSON.stringify(o));
@@ -34,7 +35,7 @@ function entry(input, seed) {
   const N = input.N, key = (r, q) => r * N + q;
   const sol = solved.police.map(p => key(p[0], p[1]));
   const g = KN.grade(copy(solved));
-  const occupied = new Set(input.S.map(s => key(s[0], s[1])).concat([key(input.V[0], input.V[1])]));
+  const occupied = new Set(input.S.map(s => key(s[0], s[1])).concat([key(input.V[0], input.V[1])], (input.W || []).map(w => key(w[0], w[1]))));
   const empty = []; for (let i = 0; i < N * N; i++) if (!occupied.has(i)) empty.push(i);
   const sIdx = input.S.map((s, i) => i);
 
@@ -96,15 +97,21 @@ function entry(input, seed) {
   };
 }
 
+// şef ve duvar kuralları: web'deki vakalar ve iOS paketindeki devamları (dosya yoksa yalnız web'dekiler)
+const iosPacks = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'kor-nokta-ios', 'KorNokta', 'Content', 'packs.json'), 'utf8')); } catch (e) { return []; } })();
+const rules = [...load('sefler.js', 'KN_SEF'), ...load('duvarlar.js', 'KN_DUV'),
+  ...iosPacks.flatMap(p => p.cases).filter(c => c.chief || c.W)];
 const out = {
   note: 'Otomatik üretildi: node tools/export-fixtures.js (kör nokta web reposu). Elle değiştirme.',
   cases: cases.map((c, i) => entry(c, 1000 + i)),
   daily: daily.cases.map((c, i) => entry(c, 5000 + i)),
+  rules: rules.map((c, i) => entry(c, 9000 + i)),
 };
 const file = path.resolve(process.argv[2] || path.join(ROOT, '..', 'kor-nokta-ios', 'KorNoktaEngine', 'Tests', 'KorNoktaEngineTests', 'fixtures.json'));
 fs.mkdirSync(path.dirname(file), { recursive: true });
 fs.writeFileSync(file, JSON.stringify(out) + '\n');
-const nh = [...out.cases, ...out.daily].reduce((a, e) => a + e.hints.length, 0);
-const nc = [...out.cases, ...out.daily].reduce((a, e) => a + e.checks.length, 0);
-const bad = [...out.cases, ...out.daily].filter(e => !e.grade.ok).length;
-console.log(`${out.cases.length} vaka + ${out.daily.length} gün, ${nh} ipucu, ${nc} kontrol; grade.ok olmayan: ${bad} -> ${file} (${(fs.statSync(file).size / 1024).toFixed(0)} KB)`);
+const all = [...out.cases, ...out.daily, ...out.rules];
+const nh = all.reduce((a, e) => a + e.hints.length, 0);
+const nc = all.reduce((a, e) => a + e.checks.length, 0);
+const bad = all.filter(e => !e.grade.ok).length;
+console.log(`${out.cases.length} vaka + ${out.daily.length} gün + ${out.rules.length} şef/duvar, ${nh} ipucu, ${nc} kontrol; grade.ok olmayan: ${bad} -> ${file} (${(fs.statSync(file).size / 1024).toFixed(0)} KB)`);
