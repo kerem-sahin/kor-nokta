@@ -129,6 +129,21 @@ await t('her şey birlikte silinir', async () => {
   await assertSucceeds(b.commit());
 });
 await t('silinen ad yeniden alınabilir', async () => { await assertSucceeds(register(db('yeni'), 'yeni', 'alice')); });
+// istemci 400'erli partilerle siler: ilk partide hesap kayıtları, sonrakilerde kalan çözümler
+await t('çok çözümlü hesap 400lük partilerle silinir', async () => {
+  const c = db('carol'); await register(c, 'carol', 'carol');
+  await env.withSecurityRulesDisabled(async x => {
+    const f = x.firestore();
+    for (let i = 0; i < 405; i += 100) { const b = writeBatch(f); for (let j = i; j < Math.min(i + 100, 405); j++) b.set(doc(f, 'solves', 'carol_' + j), { uid: 'carol', name: 'carol', case: String(j), score: 100, time: 10, day: null }); await b.commit(); }
+  });
+  const b1 = writeBatch(c);
+  for (let j = 0; j < 400; j++) b1.delete(doc(c, 'solves', 'carol_' + j));
+  b1.delete(doc(c, 'names', 'carol')); b1.delete(doc(c, 'private', 'carol')); b1.delete(doc(c, 'users', 'carol'));
+  await assertSucceeds(b1.commit());
+  const b2 = writeBatch(c);
+  for (let j = 400; j < 405; j++) b2.delete(doc(c, 'solves', 'carol_' + j));
+  await assertSucceeds(b2.commit());
+});
 
 await env.cleanup();
 console.log(`\n${pass} geçti, ${fail} kaldı`);

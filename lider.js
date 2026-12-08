@@ -22,10 +22,16 @@ const dKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.ge
 const fmt = s => { s = Math.round(s || 0); return s >= 3600 ? Math.floor(s / 3600) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60) : Math.floor(s / 60) + ':' + pad(s % 60); };
 const NAME_RE = /^[a-z0-9çğıöşü_.]{3,16}$/;
 const MAIL_KEY = 'kn_lb_mail';
-const local = () => { try { return JSON.parse(localStorage.getItem('kn_v5') || '{}') || {}; } catch (e) { return {}; } };
+const ls = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  del: k => { try { localStorage.removeItem(k); } catch (e) {} },
+};
+const local = () => { try { return JSON.parse(ls.get('kn_v5') || '{}') || {}; } catch (e) { return {}; } };
 const toast = m => { const t = $('#toast'); if (!t) return; t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, Math.max(2200, m.length * 55)); };
 
-let fb = null, user = null, me = null, news = false, tab = 'gun', busy = false, booting = null, linkLogin = false;
+// meState: '' hazır · 'loading' hesap okunuyor · 'error' okunamadı
+let meState = '', fb = null, user = null, me = null, news = false, tab = 'gun', busy = false, booting = null, linkLogin = false;
 const cache = {};
 
 const api = {
@@ -33,8 +39,11 @@ const api = {
   // vaka kapanınca index.html çağırır. günün vakasıysa {rank,count} döner
   async solved(c) {
     if (!fb || !user || !me) return null;
-    await syncOne(c.key, c.score, c.time).catch(e => console.warn('[kn-lb] puan gönderilemedi', e));
-    return c.daily ? dailyRank().catch(e => { console.warn('[kn-lb] günün sırası alınamadı', e); return null; }) : null;
+    let ok = true;
+    await syncOne(c.key, c.score, c.time).catch(e => { ok = false; console.warn('[kn-lb] puan gönderilemedi', e); });
+    if (!c.daily) return null;
+    if (!ok) return { fail: true };
+    return dailyRank().catch(e => { console.warn('[kn-lb] günün sırası alınamadı', e); return null; });
   },
   signedIn: () => !!(user && me),
   render,
@@ -43,8 +52,9 @@ window.KN_LB = api;
 
 // Firebase ve reCAPTCHA yalnızca gerektiğinde yüklenir: sıralama sayfası açılınca, girişli kullanıcıda
 // ya da e-posta bağlantısıyla dönüşte. sıralamaya hiç bakmayan oyuncunun tarayıcısına Google betiği gelmez.
-const needed = () => localStorage.getItem(ON_KEY) || location.hash === '#siralama' || /[?&]oobCode=/.test(location.search);
-function boot() { return booting || (booting = start().catch(e => { console.warn('[kn-lb] yüklenemedi', e); booting = null; fb = null; const el = $('#rankBody'); if (el && !$('#vRank').hidden) el.innerHTML = `<p class="lb-note">sıralama şu an yüklenemedi.</p>`; })); }
+const needed = () => ls.get(ON_KEY) || location.hash === '#siralama' || /[?&]oobCode=/.test(location.search);
+function boot() { return booting || (booting = start().catch(e => { console.warn('[kn-lb] yüklenemedi', e); booting = null; fb = null; failed = true; render(); })); }
+let failed = false; // Firebase betikleri gelmedi (engelleyici, bağlantı): sonsuza dek "yükleniyor" denmesin
 async function start() {
   const [app, auth, fs, ac] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js', 'firebase-app-check.js'].map(f => import(B + f)));
   const a = app.initializeApp(CFG);
@@ -54,33 +64,39 @@ async function start() {
   api.ready = true;
   // e-posta bağlantısıyla dönüldüyse girişi tamamla
   if (fb.isSignInWithEmailLink(fb.auth, location.href)) {
-    let mail = localStorage.getItem(MAIL_KEY);
+    let mail = ls.get(MAIL_KEY);
     if (!mail) mail = prompt('giriş için e-posta adresini yaz:');
-    try { if (mail) { await fb.signInWithEmailLink(fb.auth, mail, location.href); linkLogin = true; } localStorage.removeItem(MAIL_KEY); }
+    try { if (mail) { await fb.signInWithEmailLink(fb.auth, mail, location.href); linkLogin = true; } ls.del(MAIL_KEY); }
     catch (e) { toast('bağlantının süresi dolmuş olabilir. yeniden dene.'); }
     history.replaceState(null, '', location.pathname + '#siralama');
     dispatchEvent(new HashChangeEvent('hashchange'));
   }
-  fb.onAuthStateChanged(fb.auth, async u => {
-    user = u; me = null;
-    if (u) {
+  fb.onAuthStateChanged(fb.auth, loadMe);
+}
+// girişli kullanıcının sıralama kaydı. okunamazsa "adını seç" formu gösterilmez (kayıtlı oyuncu yanlış ad formuna düşmesin)
+async function loadMe(u) {
+  user = u; me = null; meState = u ? 'loading' : '';
+  render();
+  if (u) {
+    try {
       const [s, p] = await Promise.all([fb.getDoc(fb.doc(fb.db, 'users', u.uid)), fb.getDoc(fb.doc(fb.db, 'private', u.uid)).catch(() => null)]);
-      me = s.exists() ? s.data() : null; news = !!(p && p.exists() && p.data().news);
-      localStorage.setItem(ON_KEY, '1');
-      // bekleyen silme yalnızca: aynı hesap, son bir saat içinde istenmiş, bu açılışta e-posta bağlantısıyla girilmiş
-      let del = null; try { del = JSON.parse(localStorage.getItem(DEL_KEY) || 'null'); } catch (e) {}
-      localStorage.removeItem(DEL_KEY);
-      if (me && del && linkLogin && del.uid === u.uid && Date.now() - del.t < 3600e3) delAccount(true);
-      else if (me) syncAll();
-    } else localStorage.removeItem(ON_KEY);
-    render();
-  });
+      if (user !== u) return;
+      me = s.exists() ? s.data() : null; news = !!(p && p.exists() && p.data().news); meState = '';
+    } catch (e) { console.warn('[kn-lb] hesap okunamadı', e); meState = 'error'; render(); return; }
+    ls.set(ON_KEY, '1');
+    // bekleyen silme yalnızca: aynı hesap, son bir saat içinde istenmiş, bu açılışta e-posta bağlantısıyla girilmiş
+    let del = null; try { del = JSON.parse(ls.get(DEL_KEY) || 'null'); } catch (e) {}
+    ls.del(DEL_KEY);
+    if (me && del && linkLogin && del.uid === u.uid && Date.now() - del.t < 3600e3) delAccount(true);
+    else if (me) syncAll();
+  } else ls.del(ON_KEY);
+  render();
 }
 
 /* ---------- puan gönderimi ---------- */
 const upKey = () => 'kn_lb_up_' + user.uid;
-const upSet = () => { try { return JSON.parse(localStorage.getItem(upKey()) || '{}'); } catch (e) { return {}; } };
-function markUp(k) { const u = upSet(); u[k] = 1; localStorage.setItem(upKey(), JSON.stringify(u)); }
+const upSet = () => { try { return JSON.parse(ls.get(upKey()) || '{}'); } catch (e) { return {}; } };
+function markUp(k) { const u = upSet(); u[k] = 1; ls.set(upKey(), JSON.stringify(u)); }
 
 // tek vaka: çözüm kaydı + kullanıcı toplamı tek seferde. sunucuda zaten varsa (başka cihaz) atlanır.
 async function syncOne(key, score, time) {
@@ -125,7 +141,8 @@ function ranks(rows, t) { const o = []; rows.forEach((r, i) => o.push(i && tieKe
 async function dailyRank() {
   delete cache['gun' + dKey(new Date())];
   const rows = await dailyRows(), i = rows.findIndex(r => r.uid === user.uid);
-  if (i < 0) return { rank: null };
+  // listede yoksam: liste doluysa (50) gerideyim, doluysa değilse kaydım yazılamamış
+  if (i < 0) return rows.length >= 50 ? { out: true } : { fail: true };
   return { rank: ranks(rows, 'gun')[i], count: rows.length < 50 ? rows.length : null };
 }
 const overallRows = () => cached('genel', async () => {
@@ -135,18 +152,20 @@ const overallRows = () => cached('genel', async () => {
 });
 
 /* ---------- sayfa ---------- */
-function render() {
-  const el = $('#rankBody'); if (!el || $('#vRank').hidden) return;
-  if (!fb) { el.innerHTML = `<p class="lb-note">yükleniyor…</p>`; boot(); return; }
+function render() { renderRank(); renderMe(); }
+const vis = id => { const v = $(id); return v && !v.hidden; };
+function renderRank() {
+  const el = $('#rankBody'); if (!el || !vis('#vRank')) return;
+  if (!fb) { el.innerHTML = `<p class="lb-note">${failed ? 'sıralama şu an yüklenemedi. bağlantını kontrol edip sayfayı yenile.' : 'yükleniyor…'}</p>`; if (!failed) boot(); return; }
   el.innerHTML = `<div class="lb-tabs" role="tablist">
       <button type="button" role="tab" data-t="gun" aria-selected="${tab === 'gun'}">günün vakası</button>
       <button type="button" role="tab" data-t="genel" aria-selected="${tab === 'genel'}">genel</button></div>
     <p class="lb-note">${tab === 'gun' ? 'bugünün vakasını bugün çözenler. gece yarısı yenilenir.' : 'arşiv ve günün vakalarından gelen bütün puanlar. her vaka yalnızca ilk çözümde sayılır.'}</p>
     <ol class="lb-list" id="lbList"><li class="lb-empty">yükleniyor…</li></ol>
-    <div id="lbAcc">${accHtml()}</div>
+    <div id="lbAcc">${rankAccHtml()}</div>
     <p class="lb-note lb-rc">sıralama kötüye kullanıma karşı reCAPTCHA ile korunuyor; Google'ın <a href="https://policies.google.com/privacy?hl=tr" target="_blank" rel="noopener">gizlilik politikası</a> ve <a href="https://policies.google.com/terms?hl=tr" target="_blank" rel="noopener">hizmet şartları</a> geçerli.</p>`;
   el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
-  bindAcc();
+  bindAcc(el);
   fillList().catch(e => { console.warn('[kn-lb] liste yüklenemedi', e); const l = $('#lbList'); if (l) l.innerHTML = `<li class="lb-empty">sıralama yüklenemedi. bağlantını kontrol et.</li>`; });
 }
 
@@ -187,41 +206,68 @@ function avatar(uid) {
 }
 
 /* ---------- hesap ---------- */
-function accHtml() {
+const loadingHtml = () => meState === 'error'
+  ? `<p class="lb-note">hesabın şu an okunamadı. <button class="lb-inl" type="button" data-a="retry">yeniden dene</button></p>`
+  : `<p class="lb-note">hesabın yükleniyor…</p>`;
+// sıralama sayfası: katılma ve ad seçme. hesap ayarları profilde
+function rankAccHtml() {
   if (!user) return `<h2 class="head">sıralamaya katıl</h2>
-    <p class="lb-note">oyun hesapsız da oynanır. sıralamada görünmek için giriş yap; bu tarayıcıda kapanan vakaların puanı da gelir.</p>
-    <div class="lb-acts"><button class="btn ink" type="button" id="lbGoogle">google ile gir</button></div>
-    <form class="lb-form" id="lbMailF"><input type="email" id="lbMail" placeholder="e-posta adresin" autocomplete="email" required aria-label="e-posta adresin"><button class="btn" type="submit">giriş bağlantısı gönder</button></form>`;
+    <p class="lb-note">oyun hesapsız da oynanır. sıralamada görünmek için google ya da e-postanla devam et; bu tarayıcıda kapattığın vakaların puanı da gelir. daha önce katıldıysan aynı yolla dön.</p>
+    <div class="lb-acts"><button class="btn ink" type="button" data-a="google">google ile devam et</button></div>
+    <form class="lb-form" data-f="mail"><input type="email" name="mail" placeholder="e-posta adresin" autocomplete="email" required aria-label="e-posta adresin"><button class="btn" type="submit">bağlantı gönder</button></form>`;
+  if (meState) return loadingHtml();
   if (!me) return `<h2 class="head">adını seç</h2>
     <p class="lb-note">sıralamada bu ad görünür. 3–16 karakter: küçük harf, rakam, nokta ya da alt çizgi. sonradan değiştirilemez.</p>
-    <form class="lb-form" id="lbNameF"><input id="lbName" maxlength="16" autocomplete="nickname" autocapitalize="none" spellcheck="false" required aria-label="ad"><button class="btn ink" type="submit">kaydet</button>
-      <label class="lb-chk"><input type="checkbox" id="lbNews"><span>yeni vakalar ve duyurular için ara sıra e-posta almak istiyorum. (isteğe bağlı, istediğin an kapatabilirsin.)</span></label>
+    <form class="lb-form" data-f="name"><input name="name" maxlength="16" autocomplete="nickname" autocapitalize="none" spellcheck="false" required aria-label="ad"><button class="btn ink" type="submit">kaydet</button>
+      <label class="lb-chk"><input type="checkbox" name="news"><span>yeni vakalar ve duyurular için ara sıra e-posta almak istiyorum. (isteğe bağlı, istediğin an kapatabilirsin.)</span></label>
       <p class="lb-note">kaydederek <a href="gizlilik/" target="_blank" rel="noopener">gizlilik metnini</a> okuduğunu kabul edersin.</p></form>
-    <button class="link" type="button" id="lbOut">çıkış yap<span class="ar" aria-hidden="true">→</span></button>`;
-  return `<h2 class="head">hesap</h2>
-    <p class="lb-note">sıralamada <b>${esc(me.name)}</b> olarak görünüyorsun.</p>
-    <button class="link" type="button" role="switch" id="lbNewsT" aria-checked="${news}">duyuru e-postaları<span class="sw"></span></button>
-    <button class="link" type="button" id="lbOut">çıkış yap<span class="ar" aria-hidden="true">→</span></button>
-    <button class="link" type="button" id="lbDel">hesabımı sil<span class="ar" aria-hidden="true">→</span></button>`;
+    <button class="link" type="button" data-a="out">çıkış yap<span class="ar" aria-hidden="true">→</span></button>`;
+  return `<p class="lb-note lb-me">sıralamada <b>${esc(me.name)}</b> olarak görünüyorsun. <button class="lb-inl" type="button" data-a="profile">hesap ayarları</button></p>`;
 }
-function bindAcc() {
-  const on = (id, ev, f) => { const e = $(id); if (e) e[ev] = f; };
-  on('#lbGoogle', 'onclick', async () => {
+// profil: hesap kartı ve ayarları. girişi hiç olmayanda Firebase yüklenmez, yalnızca bağlantı görünür
+function renderMe() {
+  const el = $('#meAcc'); if (!el || !vis('#vMe')) return;
+  let h;
+  if (!fb && !booting && !needed()) h = `<p class="lb-note">hesap yalnızca sıralama için. ilerlemen bu tarayıcıda saklanıyor.</p>
+    <button class="link" type="button" data-a="rank">sıralamaya katıl<span class="ar" aria-hidden="true">→</span></button>`;
+  else if (!fb) h = `<p class="lb-note">${failed ? 'hesap şu an yüklenemedi. bağlantını kontrol edip sayfayı yenile.' : 'hesabın yükleniyor…'}</p>`;
+  else if (!user) h = `<p class="lb-note">hesap yalnızca sıralama için. ilerlemen bu tarayıcıda saklanıyor.</p>
+    <button class="link" type="button" data-a="rank">sıralamaya katıl<span class="ar" aria-hidden="true">→</span></button>`;
+  else if (meState) h = loadingHtml();
+  else if (!me) h = `<p class="lb-note">giriş yaptın ama sıralama adını henüz seçmedin.</p>
+    <button class="link" type="button" data-a="rank">adını seç<span class="ar" aria-hidden="true">→</span></button>
+    <button class="link" type="button" data-a="out">çıkış yap<span class="ar" aria-hidden="true">→</span></button>`;
+  else h = `<div class="acc-card">${avatar(user.uid)}<span class="lb-who"><b>${esc(me.name)}</b><span class="num">sıralamada ${me.total} puan · ${me.solves} vaka</span><span>${esc(user.email || '')}</span></span></div>
+    <button class="link" type="button" role="switch" data-a="news" aria-checked="${news}">duyuru e-postaları<span class="sw"></span></button>
+    <button class="link" type="button" data-a="out">çıkış yap<span class="ar" aria-hidden="true">→</span></button>
+    <button class="link" type="button" data-a="del">hesabımı sil<span class="ar" aria-hidden="true">→</span></button>`;
+  el.innerHTML = `<h2 class="head">hesap</h2>${h}`;
+  if (!fb && !booting && !failed && needed()) boot();
+  bindAcc(el);
+}
+function bindAcc(root) {
+  const q = s => root.querySelector(s);
+  const on = (s, ev, f) => { const e = q(s); if (e) e[ev] = f; };
+  const go = h => { location.hash = h; };
+  on('[data-a="rank"]', 'onclick', () => go('siralama'));
+  on('[data-a="profile"]', 'onclick', () => go('profil'));
+  on('[data-a="retry"]', 'onclick', () => loadMe(user));
+  on('[data-a="google"]', 'onclick', async () => {
     try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); }
     catch (e) { if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') toast('giriş yapılamadı. yeniden dene.'); }
   });
-  on('#lbMailF', 'onsubmit', async e => {
+  on('[data-f="mail"]', 'onsubmit', async e => {
     e.preventDefault(); if (busy) return; busy = true;
-    const mail = $('#lbMail').value.trim();
+    const mail = e.target.elements.mail.value.trim();
     try {
       await fb.sendSignInLinkToEmail(fb.auth, mail, { url: location.origin + location.pathname + '#siralama', handleCodeInApp: true });
-      localStorage.setItem(MAIL_KEY, mail); toast('bağlantı gönderildi. e-postana bak.');
+      ls.set(MAIL_KEY, mail); toast('bağlantı gönderildi. e-postana bak.');
     } catch (e) { toast('bağlantı gönderilemedi. adresi kontrol et.'); }
     busy = false;
   });
-  on('#lbNameF', 'onsubmit', async e => {
+  on('[data-f="name"]', 'onsubmit', async e => {
     e.preventDefault(); if (busy) return;
-    const n = $('#lbName').value.trim().toLocaleLowerCase('tr');
+    const n = e.target.elements.name.value.trim().toLocaleLowerCase('tr');
     if (!NAME_RE.test(n)) { toast('3–16 karakter: küçük harf, rakam, nokta ya da alt çizgi.'); return; }
     if (bad(n)) { toast('bu ad kullanılamaz.'); return; }
     busy = true;
@@ -229,7 +275,7 @@ function bindAcc() {
       const b = fb.writeBatch(fb.db);
       b.set(fb.doc(fb.db, 'names', n), { uid: user.uid });
       b.set(fb.doc(fb.db, 'users', user.uid), { name: n, total: 0, solves: 0, time: 0, last: '', at: fb.serverTimestamp() });
-      const nw = !!$('#lbNews').checked;
+      const nw = !!e.target.elements.news.checked;
       b.set(fb.doc(fb.db, 'private', user.uid), { mail: user.email || '', news: nw, at: fb.serverTimestamp() });
       await b.commit();
       me = { name: n, total: 0, solves: 0, time: 0 }; news = nw;
@@ -237,13 +283,13 @@ function bindAcc() {
     } catch (e) { toast('bu ad alınmış. başka bir ad dene.'); }
     busy = false;
   });
-  on('#lbOut', 'onclick', () => fb.signOut(fb.auth));
-  on('#lbNewsT', 'onclick', async () => {
+  on('[data-a="out"]', 'onclick', () => fb.signOut(fb.auth));
+  on('[data-a="news"]', 'onclick', async () => {
     const v = !news;
     try { await fb.setDoc(fb.doc(fb.db, 'private', user.uid), { mail: user.email || '', news: v, at: fb.serverTimestamp() }); news = v; render(); toast(v ? 'duyuru e-postaları açık.' : 'duyuru e-postaları kapandı.'); }
     catch (e) { toast('kaydedilemedi. yeniden dene.'); }
   });
-  on('#lbDel', 'onclick', delAccount);
+  on('[data-a="del"]', 'onclick', () => delAccount(false));
 }
 // Firebase hesabı silmeden önce yakın zamanda giriş ister. önce kimliği tazele, sonra her şeyi birlikte sil:
 // yarım kalırsa ne puanlar ne giriş kaydı geride kalsın.
@@ -252,9 +298,9 @@ async function fresh() {
   if (user.providerData.some(p => p.providerId === 'google.com')) { await fb.reauthenticateWithPopup(user, new fb.GoogleAuthProvider()); return true; }
   // e-posta bağlantısıyla girenler: yeni bağlantı gönder, dönünce silme kendiliğinden tamamlanır
   await fb.sendSignInLinkToEmail(fb.auth, user.email, { url: location.origin + location.pathname + '#siralama', handleCodeInApp: true });
-  localStorage.setItem(MAIL_KEY, user.email); localStorage.setItem(DEL_KEY, JSON.stringify({ uid: user.uid, t: Date.now() }));
+  ls.set(MAIL_KEY, user.email); ls.set(DEL_KEY, JSON.stringify({ uid: user.uid, t: Date.now() }));
   await fb.signOut(fb.auth);
-  toast('güvenlik için e-postana bir bağlantı gönderdik. bağlantıyı açınca hesabın silinecek.');
+  toast('güvenlik için e-postana bir bağlantı gönderdik. bağlantıyı bu tarayıcıda açınca hesabın silinecek.');
   return false;
 }
 async function delAccount(confirmed) {
@@ -268,16 +314,18 @@ async function delAccount(confirmed) {
       const page = await fb.getDocs(q); page.docs.forEach(d => refs.push(d.ref));
       if (page.size < 50) break; last = page.docs[page.size - 1];
     }
-    const b = fb.writeBatch(fb.db);
-    refs.forEach(r => b.delete(r));
-    b.delete(fb.doc(fb.db, 'names', me.name));
-    b.delete(fb.doc(fb.db, 'private', user.uid));
-    b.delete(fb.doc(fb.db, 'users', user.uid));
-    await b.commit();
-    localStorage.removeItem(upKey());
+    // tek toplu yazma en fazla 500 işlem: hesap kayıtları ilk partide, kalan çözümler 400'erli sonraki partilerde
+    for (let i = 0; i === 0 || i < refs.length; i += 400) {
+      const b = fb.writeBatch(fb.db);
+      refs.slice(i, i + 400).forEach(r => b.delete(r));
+      if (i === 0) { b.delete(fb.doc(fb.db, 'names', me.name)); b.delete(fb.doc(fb.db, 'private', user.uid)); b.delete(fb.doc(fb.db, 'users', user.uid)); }
+      await b.commit();
+    }
+    ls.del(upKey());
     await fb.deleteUser(user);
-    localStorage.removeItem(ON_KEY);
+    ls.del(ON_KEY);
     toast('hesabın silindi.');
+    location.hash = 'profil';
   } catch (e) {
     console.warn('[kn-lb] hesap silinemedi', e);
     toast(e && e.code === 'auth/popup-closed-by-user' ? 'silme iptal edildi.' : 'silinemedi. çıkış yapıp yeniden girince tekrar dene.');
@@ -289,3 +337,4 @@ const bad = n => { const s = n.replace(/[._0-9]/g, ''); return BAD.some(w => w.l
 
 addEventListener('hashchange', () => setTimeout(render));
 if (needed()) boot();
+render(); // sayfa bu modülden önce açıldıysa (profil, sıralama) bekleme yazısının yerine çiz

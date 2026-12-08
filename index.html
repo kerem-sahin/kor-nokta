@@ -33,7 +33,6 @@ body{min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
 .wrap{max-width:560px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
-.sub .wrap{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 .num{font-variant-numeric:tabular-nums}
 .ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 h1,h2,h3{text-wrap:balance}
@@ -42,7 +41,7 @@ h1,h2,h3{text-wrap:balance}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 14px}
 .mark{font:700 23px/1 var(--sans);letter-spacing:-.035em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:8px 0;flex:none}
 .mark b{width:7px;height:7px;background:var(--acc);border-radius:50%;transform:translateY(2px)}
-.links{display:flex;gap:2px;margin-right:-10px}
+.links{display:flex;gap:2px;margin-right:-4px}
 .links button{min-height:40px;padding:0 10px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink-2);white-space:nowrap}
 .links button:hover{color:var(--ink)}
 .links button[aria-current="page"]{color:var(--ink);font-weight:600;background:var(--card)}
@@ -154,6 +153,10 @@ h1,h2,h3{text-wrap:balance}
 .grecaptcha-badge{visibility:hidden}
 .rk{margin:10px 0 0;font-size:14px;color:var(--ink-2)}.rk b{color:var(--ink)}
 .rk button{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.lb-inl{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.acc-card{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--card)}
+.acc-card .lb-av{width:44px;height:44px;border-radius:10px;background:var(--paper)}
+.acc-card .lb-who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* vaka */
 .meta{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 0 14px}
@@ -219,16 +222,15 @@ h1,h2,h3{text-wrap:balance}
 .acts{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:3px}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-weight:600;font-size:13.5px;z-index:30;width:max-content;max-width:calc(100% - 32px);text-align:center;animation:fade .2s ease}
 
-.stamp{transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,1.4,.4,1) .15s both,stampfade .7s ease 2.4s forwards}
+.stamp{transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,1.4,.4,1) .15s both}
 @keyframes stamp{from{opacity:0;transform:rotate(-9deg) scale(1.9)}to{opacity:1;transform:rotate(-9deg) scale(1)}}
-@keyframes stampfade{to{opacity:1}}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 @keyframes fade{from{opacity:0}}
 
 @media (max-width:360px){.how .demo{grid-template-columns:1fr}}
 /* bilgisayar: sekmeler üstte, içerik iki sütun */
 @media (min-width:900px){
-  .wrap,.sub .wrap{max-width:1120px;padding:0 40px 64px}
+  .wrap{max-width:1120px;padding:0 40px 64px}
   .top{padding:26px 0 18px}
   .links{gap:6px;margin-right:0}
   .links button{padding:0 16px}
@@ -257,9 +259,6 @@ h1,h2,h3{text-wrap:balance}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></symbol>
-    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c0-4 3.3-6 7.5-6s7.5 2 7.5 6z"/></symbol>
-    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
     <symbol id="i-go" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
     <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 13 4.5 4.5L19 7"/></symbol>
     <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
@@ -300,6 +299,7 @@ h1,h2,h3{text-wrap:balance}
   <section id="vMe" class="page" hidden>
     <h1>profil</h1>
     <div class="streak" id="streakCard"></div>
+    <div id="meAcc"></div>
     <h2 class="head">ayarlar</h2>
     <button class="link" type="button" role="switch" id="themeBtn" aria-checked="false">koyu tema<span class="sw"></span></button>
     <h2 class="head">kör nokta</h2>
@@ -324,7 +324,7 @@ h1,h2,h3{text-wrap:balance}
     <h2>vakalar nasıl hazırlanıyor</h2>
     <p>vakaları bir program üretiyor ve her birini tek tek kontrol ediyor: tek bir çözümü var ve tahmin etmeden, adım adım mantıkla çözülebiliyor. bu şartı sağlamayan vaka atılıyor. zorluk, “şuraya polis koyarsam ne olur?” diye kaç kez düşünmen gerektiğine göre ayarlanıyor.</p>
     <h2>reklam yok, hesap zorunlu değil</h2>
-    <p>ilerlemen ve serin bu tarayıcıda saklanıyor. yalnızca sıralamaya katılırsan adın ve puanların sunucuya gönderiliyor.</p>
+    <p>ilerlemen ve serin bu tarayıcıda saklanıyor. yalnızca sıralamaya katılırsan e-posta adresin (giriş için, kimse görmez), seçtiğin ad ve çözdüğün vakaların puanı ve süresi sunucuya gönderiliyor; ad, puan ve süreler sıralamada herkese açık. ayrıntılar <a href="gizlilik/">gizlilik</a> sayfasında.</p>
     <h2>iletişim</h2>
     <p id="aboutMail" hidden>bir vakada hata mı buldun, bir fikrin mi var? <a id="aboutMailA" href="#"></a></p>
     <div class="links"><a href="https://kerem-sahin.github.io/" target="_blank" rel="noopener">kerem-sahin.github.io</a><a href="https://github.com/kerem-sahin" target="_blank" rel="noopener">github</a></div>
@@ -362,7 +362,7 @@ h1,h2,h3{text-wrap:balance}
 <script src="duvarlar.js?v=2"></script>
 <script src="daily.js?v=23ae0af7"></script>
 <script src="score.js?v=1"></script>
-<script type="module" src="lider.js?v=6"></script>
+<script type="module" src="lider.js?v=7"></script>
 <script>
 (function(){
 'use strict';
@@ -378,7 +378,6 @@ const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const U=100;
 // motor metinleri büyük harfle başlıyor; site üslubuna çevir
 const lc=t=>String(t||'').replace(/(^|[.!?] )([A-ZÇĞİÖŞÜ])(?=[a-zçğıöşü])/g,(m,a,b)=>a+b.toLocaleLowerCase('tr'));
-const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1];
 
 /* ---------- kayıt ---------- */
 function load(){try{return JSON.parse(localStorage.getItem('kn_v5')||'{}')||{}}catch(e){return{}}}
@@ -443,7 +442,7 @@ function boardSVG(c,o){
     const x1=(p.k%N)*U+50,y1=Math.floor(p.k/N)*U+50;
     p.rays.forEach(s=>{
       const ex=s.end[1]*U+50,ey=s.end[0]*U+50,dx=Math.sign(ex-x1),dy=Math.sign(ey-y1);
-      const x2=s.hit?ex-dx*30:ex-dx*56,y2=s.hit?ey-dy*30:ey-dy*56; // kenarda çerçevenin içinde biter
+      const x2=s.hit?ex-dx*30:ex-dx*64,y2=s.hit?ey-dy*30:ey-dy*64; // kenarda çerçeveye değmeden biter
       if(Math.abs(x2-x1)+Math.abs(y2-y1)>20)h+=`<line${o.anim?' pathLength="1" class="ray"':''} x1="${x1+dx*30}" y1="${y1+dy*30}" x2="${x2}" y2="${y2}" style="stroke:var(--g);stroke-width:7;stroke-linecap:round;opacity:.55"/>`;
     });
   });
@@ -472,11 +471,11 @@ let texN=0;
 const svgInner=s=>s.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
 
 /* ---------- yönlendirme ---------- */
-let curHash='';
-function nav(h){curHash=h;const before=location.hash;try{location.hash=h}catch(e){}if(location.hash===before)route()}
+let firstHash='';
+function nav(h){const before=location.hash;try{location.hash=h}catch(e){}if(location.hash===before)route()}
 function route(){
-  const h=location.hash?location.hash.slice(1):curHash;
-  stopTimer();closeSheet();clearTimeout(flashT);
+  const h=location.hash?location.hash.slice(1):firstHash;firstHash='';
+  stopTimer();closeSheet();
   if(G&&G.startAt){G.base=elapsed();G.startAt=null} // yarım vaka: süre durur, geri dönünce sürer
   ['vHome','vMe','vHow','vCase','vAbout','vRank'].forEach(id=>$('#'+id).hidden=true);
   heroT.forEach(clearTimeout);
@@ -486,9 +485,9 @@ function route(){
   if(m&&CASES[+m[1]-1]){openCase(+m[1]-1)}
   else if(h==='gun'&&todayCase()){openCase(-1,todayCase())}
   else if(h==='nasil'){renderHow();$('#vHow').hidden=false}
-  else if(h==='profil'){renderMe();$('#vMe').hidden=false}
+  else if(h==='profil'){$('#vMe').hidden=false;renderMe()}
   else if(h==='hakkinda'){$('#vAbout').hidden=false}
-  else if(h==='siralama'){$('#vRank').hidden=false;if(window.KN_LB)window.KN_LB.render();else $('#rankBody').innerHTML='<p class="lb-note">yükleniyor…</p>'}
+  else if(h==='siralama'){$('#vRank').hidden=false;if(window.KN_LB)window.KN_LB.render();else lbWait('#rankBody')}
   else{renderHome();$('#vHome').hidden=false}
   window.scrollTo(0,0);
 }
@@ -501,6 +500,11 @@ $('#navRank').onclick=()=>nav('siralama');
 $('#meRank').onclick=()=>nav('siralama');
 $('#meHow').onclick=()=>nav('nasil');
 $('#meAbout').onclick=()=>nav('hakkinda');
+// lider.js (modül) gelene kadar bekleme yazısı; 10 sn içinde gelmezse (engelleyici, bağlantı) açıkça söyle
+function lbWait(sel){
+  const el=$(sel);el.innerHTML='<p class="lb-note">yükleniyor…</p>';
+  setTimeout(()=>{if(!window.KN_LB&&el.isConnected&&!el.closest('[hidden]'))el.innerHTML='<p class="lb-note">sıralama şu an yüklenemedi. bağlantını kontrol edip sayfayı yenile.</p>'},10000);
+}
 /* iletişim e-postası: boşsa satır gizli kalır */
 const CONTACT='subatcontact@gmail.com';
 if(CONTACT){$('#aboutMailA').textContent=CONTACT;$('#aboutMailA').href='mailto:'+CONTACT;$('#aboutMail').hidden=false}
@@ -542,6 +546,9 @@ function playHero(){
   frames.forEach((f,i)=>{if(i)heroT.push(setTimeout(()=>show(f,lit[i]),300+i*1400))});
 }
 $('#heroArt').addEventListener('click',playHero);
+let shownDay=dKey(new Date());
+function dayTick(){const d=dKey(new Date());if(d===shownDay)return;shownDay=d;if(!$('#vHome').hidden)renderHome()}
+setInterval(dayTick,60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayTick()});
 function renderHome(){
   playHero();
   const tc=todayCase(),card=$('#todayCard');
@@ -576,6 +583,7 @@ function renderMe(){
     const on=store['d'+dKey(d)]&&store['d'+dKey(d)].done;if(on)n++;
     w+=`<span class="${on?'on ':''}${b?'':'now'}"><i></i>${ad[d.getDay()]}</span>`;
   }
+  if(window.KN_LB)window.KN_LB.render();else lbWait('#meAcc');
   $('#streakCard').innerHTML=`<div class="big num"><div><b>${streak()}</b>gün seri</div><div><b>${solvedCount()}</b>kapanan dosya</div><div><b>${totalScore()}</b>toplam puan</div></div><div class="week" role="img" aria-label="son yedi günde ${n} günün vakası çözüldü">${w}</div>`;
 }
 $('#todayCard').onclick=()=>nav('gun');
@@ -622,7 +630,7 @@ function renderHow(){
 }
 
 /* ---------- vaka ---------- */
-let G=null,timer=null,flashT=null;
+let G=null,timer=null;
 function stopTimer(){clearInterval(timer);timer=null}
 function elapsed(){return G?G.base+(G.startAt?Math.floor((Date.now()-G.startAt)/1000):0):0}
 function openCase(i,dc){
@@ -646,7 +654,7 @@ function draw(pre){
 function setStatus(t,k){$('#statusTxt').textContent=t;$('#status').className='status'+(k?' '+k:'')}
 // işaret bir sonraki hamleye kadar kalır (changed() temizler)
 function setFlash(keys,err){
-  G.flash=keys&&keys.length?keys:null;G.flashErr=!!err;draw();clearTimeout(flashT);
+  G.flash=keys&&keys.length?keys:null;G.flashErr=!!err;draw();
 }
 const susKey=i=>G.c.S[i][0]*G.N+G.c.S[i][1];
 function updateTools(){
@@ -688,7 +696,7 @@ $('#startBtn').onclick=()=>{
 };
 const copySet=s=>new Set(s);
 function snap(){G.hist.push({police:copySet(G.police),cross:copySet(G.cross),inn:copySet(G.inn),pick:G.pick});if(G.hist.length>150)G.hist.shift()}
-function changed(){G.flash=null;clearTimeout(flashT);G.hSig=null}
+function changed(){G.flash=null;G.hSig=null}
 $('#board').addEventListener('click',e=>{
   if(!G||!G.on||G.done)return;
   const b=$('#board'),pt=b.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
@@ -804,15 +812,16 @@ function endTut(){
 
 function win(){
   if(G.tut){store.seen['t'+G.c.no]=1;endTut()}
-  G.done=true;G.focus=null;G.flash=null;clearTimeout(flashT);G.base=elapsed();G.startAt=null;stopTimer();
+  G.done=true;G.focus=null;G.flash=null;G.base=elapsed();G.startAt=null;stopTimer();
   const C=G.c,t=G.base,prev=store[C.no],kn=L[G.pick],pts=window.KN_SCORE({lvl:caseLvl(C),err:G.err,hints:G.hints,time:t});
-  store[C.no]={done:true,time:prev&&prev.done?Math.min(prev.time,t):t,err:G.err,hints:G.hints,score:prev&&prev.done?Math.max(prev.score||0,pts):pts};save();
+  const best=!(prev&&prev.done)||pts>=(prev.score||0);
+  store[C.no]={done:true,time:prev&&prev.done?Math.min(prev.time,t):t,err:best?G.err:prev.err,hints:best?G.hints:prev.hints,score:best?pts:prev.score};save();
   draw();updateTools();
   $('#sTime').textContent=fmt(t);
   setStatus(`dosya kapandı. katil ${kn}: onu da kurbanı da hiçbir polis görmedi.`,'go');
   const next=C.daily?null:CASES[G.i+1],sr=C.daily?streak():0;
   // sıralama: girişliyse puanı gönder (her vaka sunucuda yalnızca ilk çözümde sayılır)
-  const LB=window.KN_LB,sv={key:C.no,score:pts,time:t,daily:!!C.daily},lb=LB&&LB.ready&&LB.signedIn()?LB.solved(sv).catch(()=>null):null;
+  const today=C.daily===dKey(new Date()),LB=window.KN_LB,sv={key:C.no,score:pts,time:t,daily:today},lb=LB&&LB.ready&&LB.signedIn()?LB.solved(sv).catch(()=>null):null;
   const share=[`kör nokta · ${C.daily?C.title:'vaka '+pad(C.no)+' «'+C.title+'»'}`,
     `katil bulundu · ${fmt(t)} · ${pts} puan`,
     `${G.err?G.err+' hata':'ilk denemede'} · ${G.hints?G.hints+' ipucu':'ipucusuz'}${C.intro?'':' · zorluk '+'●'.repeat(caseLvl(C))+'○'.repeat(3-caseLvl(C))}`,
@@ -831,12 +840,13 @@ function win(){
 }
 // sonuç ekranındaki sıralama satırı. giriş vaka sırasında tamamlandıysa puanı şimdi gönderir.
 function rankLine(C,lb,sv){
-  const el=$('#sRank'),LB=window.KN_LB;if(!el||!C.daily||!LB)return;
+  const el=$('#sRank'),LB=window.KN_LB;if(!el||!sv.daily||!LB)return;
   const go=h=>{el.innerHTML=h;el.hidden=false;const b=$('#sJoin');if(b)b.onclick=()=>nav('siralama')};
   if(!lb&&LB.ready&&LB.signedIn())lb=LB.solved(sv).catch(()=>null);
   if(!lb){go(`bugün çözenler arasında kaçıncı olduğunu gör: <button type="button" id="sJoin">sıralamaya katıl</button>`);return}
   el.innerHTML='sıran hesaplanıyor…';el.hidden=false;
-  lb.then(r=>{if(!el.isConnected)return;go(r&&r.rank?(r.count?`bugün çözen ${r.count} kişi arasında <b>${r.rank}.</b> sıradasın.`:`bugün <b>${r.rank}.</b> sıradasın.`):r?`bugün ilk 50'nin dışındasın. <button type="button" id="sJoin">sıralamaya bak</button>`:`<button type="button" id="sJoin">günün sıralamasına bak</button>`)});
+  // r: {rank,count} sıradaysa · {out} ilk 50 dışındaysa · {fail} puan gönderilemediyse · null bilinmiyorsa
+  lb.then(r=>{if(!el.isConnected)return;go(r&&r.rank?(r.count?`bugün çözen ${r.count} kişi arasında <b>${r.rank}.</b> sıradasın.`:`bugün <b>${r.rank}.</b> sıradasın.`):r&&r.out?`bugün ilk 50'nin dışındasın. <button type="button" id="sJoin">sıralamaya bak</button>`:r&&r.fail?`puanın şu an sıralamaya gönderilemedi; siteyi bir sonraki açışında yeniden denenir.`:`<button type="button" id="sJoin">günün sıralamasına bak</button>`)});
 }
 let sheetDismiss=false;
 function openSheet(h,bind,dismiss){$('#sheet').innerHTML=h;$('#sheetBg').hidden=false;sheetDismiss=!!dismiss;if(bind)bind();const b=$('#sheet').querySelector('button');if(b)b.focus({preventScroll:true})}
@@ -857,7 +867,7 @@ applyTheme(store.theme);
 $('#themeBtn').onclick=()=>{store.theme=store.theme==='dark'?'light':'dark';save();applyTheme(store.theme)};
 
 // ilk ziyarette önce nasıl oynanır gösterilir
-if(!location.hash&&!store.seenHow)curHash='nasil';
+if(!location.hash&&!store.seenHow)firstHash='nasil';
 route();
 })();
 </script>
