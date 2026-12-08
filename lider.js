@@ -10,7 +10,11 @@ const CFG = {
   appId: '1:807647425635:web:89cbb2c8efd582c8e9f456',
 };
 
+// App Check (reCAPTCHA): veritabanı yalnızca bu siteden gelen isteklere cevap verir. site anahtarı herkese açıktır.
+const RECAPTCHA = '6Lf7a0IuAAAAADNW4xapkDDurBdZxZbd6hZqQCES';
 const V = '11.0.2', B = `https://www.gstatic.com/firebasejs/${V}/`;
+const ON_KEY = 'kn_lb_on', DEL_KEY = 'kn_lb_del';
+const CACHE_MS = 60e3; // sıralama listeleri bir dakika önbellekte: sekme değiştirmek yeniden okumaz
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -21,7 +25,8 @@ const MAIL_KEY = 'kn_lb_mail';
 const local = () => { try { return JSON.parse(localStorage.getItem('kn_v5') || '{}') || {}; } catch (e) { return {}; } };
 const toast = m => { const t = $('#toast'); if (!t) return; t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, Math.max(2200, m.length * 55)); };
 
-let fb = null, user = null, me = null, news = false, tab = 'gun', busy = false;
+let fb = null, user = null, me = null, news = false, tab = 'gun', busy = false, booting = null, linkLogin = false;
+const cache = {};
 
 const api = {
   ready: false,
@@ -36,10 +41,14 @@ const api = {
 };
 window.KN_LB = api;
 
-async function boot() {
-  if (!CFG) { render(); return; }
-  const [app, auth, fs] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(B + f)));
+// Firebase ve reCAPTCHA yalnızca gerektiğinde yüklenir: sıralama sayfası açılınca, girişli kullanıcıda
+// ya da e-posta bağlantısıyla dönüşte. sıralamaya hiç bakmayan oyuncunun tarayıcısına Google betiği gelmez.
+const needed = () => localStorage.getItem(ON_KEY) || location.hash === '#siralama' || /[?&]oobCode=/.test(location.search);
+function boot() { return booting || (booting = start().catch(e => { console.warn('[kn-lb] yüklenemedi', e); booting = null; fb = null; const el = $('#rankBody'); if (el && !$('#vRank').hidden) el.innerHTML = `<p class="lb-note">sıralama şu an yüklenemedi.</p>`; })); }
+async function start() {
+  const [app, auth, fs, ac] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js', 'firebase-app-check.js'].map(f => import(B + f)));
   const a = app.initializeApp(CFG);
+  ac.initializeAppCheck(a, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA), isTokenAutoRefreshEnabled: true });
   fb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
   fb.auth.languageCode = 'tr';
   api.ready = true;
@@ -47,7 +56,7 @@ async function boot() {
   if (fb.isSignInWithEmailLink(fb.auth, location.href)) {
     let mail = localStorage.getItem(MAIL_KEY);
     if (!mail) mail = prompt('giriş için e-posta adresini yaz:');
-    try { if (mail) await fb.signInWithEmailLink(fb.auth, mail, location.href); localStorage.removeItem(MAIL_KEY); }
+    try { if (mail) { await fb.signInWithEmailLink(fb.auth, mail, location.href); linkLogin = true; } localStorage.removeItem(MAIL_KEY); }
     catch (e) { toast('bağlantının süresi dolmuş olabilir. yeniden dene.'); }
     history.replaceState(null, '', location.pathname + '#siralama');
     dispatchEvent(new HashChangeEvent('hashchange'));
@@ -57,8 +66,13 @@ async function boot() {
     if (u) {
       const [s, p] = await Promise.all([fb.getDoc(fb.doc(fb.db, 'users', u.uid)), fb.getDoc(fb.doc(fb.db, 'private', u.uid)).catch(() => null)]);
       me = s.exists() ? s.data() : null; news = !!(p && p.exists() && p.data().news);
-      if (me) syncAll();
-    }
+      localStorage.setItem(ON_KEY, '1');
+      // bekleyen silme yalnızca: aynı hesap, son bir saat içinde istenmiş, bu açılışta e-posta bağlantısıyla girilmiş
+      let del = null; try { del = JSON.parse(localStorage.getItem(DEL_KEY) || 'null'); } catch (e) {}
+      localStorage.removeItem(DEL_KEY);
+      if (me && del && linkLogin && del.uid === u.uid && Date.now() - del.t < 3600e3) delAccount(true);
+      else if (me) syncAll();
+    } else localStorage.removeItem(ON_KEY);
     render();
   });
 }
@@ -76,11 +90,12 @@ async function syncOne(key, score, time) {
   if ((await fb.getDoc(sref)).exists()) { markUp(key); return; }
   const today = 'd' + dKey(new Date());
   const day = key === today ? key.slice(1) : null; // günün vakası yalnızca o gün günlük sıralamaya girer
-  const t = Math.max(0, Math.round(time || 0)), sc = Math.round(score);
+  const t = Math.min(86400, Math.max(0, Math.round(time || 0))), sc = Math.round(score);
   const b = fb.writeBatch(fb.db);
   b.set(sref, { uid: user.uid, name: me.name, case: key, score: sc, time: t, day, at: fb.serverTimestamp() });
   b.update(fb.doc(fb.db, 'users', user.uid), { total: fb.increment(sc), solves: fb.increment(1), time: fb.increment(t), last: key, at: fb.serverTimestamp() });
-  await b.commit();
+  try { await b.commit(); }
+  catch (e) { if (e && e.code === 'permission-denied') markUp(key); throw e; } // kural reddi kalıcı: her açılışta yeniden denenmesin
   markUp(key);
   me.total += sc; me.solves += 1; me.time += t;
 }
@@ -89,49 +104,50 @@ async function syncAll() {
   const st = local(), up = upSet();
   for (const [k, v] of Object.entries(st)) {
     if (!v || typeof v !== 'object' || v.done !== true || !Number.isFinite(v.score) || up[k]) continue;
-    if (!/^(\d{1,4}|d\d{4}-\d\d-\d\d)$/.test(k)) continue;
+    if (!/^(\d{1,3}|d\d{4}-\d\d-\d\d)$/.test(k)) continue;
     try { await syncOne(k, v.score, v.time); } catch (e) { /* kural reddi: geç */ }
   }
   render();
 }
 
 /* ---------- sıralamalar ---------- */
-async function dailyRows() {
-  const q = fb.query(fb.collection(fb.db, 'solves'), fb.where('day', '==', dKey(new Date())), fb.limit(1000));
-  return (await fb.getDocs(q)).docs.map(d => d.data()).sort((a, b) => b.score - a.score || a.time - b.time);
-}
+// bir dakikalık önbellek: aynı liste art arda istenirse sunucudan yeniden okunmaz
+async function cached(k, f) { const c = cache[k]; if (c && Date.now() - c.t < CACHE_MS) return c.v; const v = await f(); cache[k] = { t: Date.now(), v }; return v; }
+const solvesToday = () => fb.query(fb.collection(fb.db, 'solves'), fb.where('day', '==', dKey(new Date())));
+// günün ilk 50'si: puan çok, eşitse süre az önde. okuma maliyeti çözen sayısından bağımsız, en fazla 50
+const dailyRows = () => cached('gun' + dKey(new Date()), async () =>
+  (await fb.getDocs(fb.query(solvesToday(), fb.orderBy('score', 'desc'), fb.orderBy('time', 'asc'), fb.limit(50)))).docs.map(d => d.data()));
 // eşitlik anahtarı: puanı ve süresi aynı olanlar aynı sırayı paylaşır (1, 2, 2, 4)
 const tieKey = (r, t) => t === 'gun' ? r.score + '|' + r.time : r.total + '|' + Math.round(r.solves ? r.time / r.solves : 0);
 function ranks(rows, t) { const o = []; rows.forEach((r, i) => o.push(i && tieKey(r, t) === tieKey(rows[i - 1], t) ? o[i - 1] : i + 1)); return o; }
+// sonuç ekranı için: günün ilk 50'sinde kaçıncıyım. 50'den az çözen varsa toplam sayı da belli.
+// (kurallar toplu okumayı 50 kayıtla sınırlıyor; tam sırayı saymak için bütün listeyi okumak gerekirdi)
 async function dailyRank() {
+  delete cache['gun' + dKey(new Date())];
   const rows = await dailyRows(), i = rows.findIndex(r => r.uid === user.uid);
-  return i < 0 ? null : { rank: ranks(rows, 'gun')[i], count: rows.length };
+  if (i < 0) return { rank: null };
+  return { rank: ranks(rows, 'gun')[i], count: rows.length < 50 ? rows.length : null };
 }
-async function overallRows() {
+const overallRows = () => cached('genel', async () => {
   const q = fb.query(fb.collection(fb.db, 'users'), fb.where('total', '>', 0), fb.orderBy('total', 'desc'), fb.limit(50));
   const avg = r => r.solves ? r.time / r.solves : 1e9;
   return (await fb.getDocs(q)).docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => b.total - a.total || avg(a) - avg(b));
-}
-async function myOverallRank() {
-  if (!me || !me.total) return null;
-  const c = await fb.getCountFromServer(fb.query(fb.collection(fb.db, 'users'), fb.where('total', '>', me.total)));
-  return c.data().count + 1;
-}
+});
 
 /* ---------- sayfa ---------- */
 function render() {
   const el = $('#rankBody'); if (!el || $('#vRank').hidden) return;
-  if (!CFG) { el.innerHTML = `<p class="lb-note">sıralama çok yakında.</p>`; return; }
-  if (!fb) { el.innerHTML = `<p class="lb-note">yükleniyor…</p>`; return; }
+  if (!fb) { el.innerHTML = `<p class="lb-note">yükleniyor…</p>`; boot(); return; }
   el.innerHTML = `<div class="lb-tabs" role="tablist">
       <button type="button" role="tab" data-t="gun" aria-selected="${tab === 'gun'}">günün vakası</button>
       <button type="button" role="tab" data-t="genel" aria-selected="${tab === 'genel'}">genel</button></div>
     <p class="lb-note">${tab === 'gun' ? 'bugünün vakasını bugün çözenler. gece yarısı yenilenir.' : 'arşiv ve günün vakalarından gelen bütün puanlar. her vaka yalnızca ilk çözümde sayılır.'}</p>
     <ol class="lb-list" id="lbList"><li class="lb-empty">yükleniyor…</li></ol>
-    <div id="lbAcc">${accHtml()}</div>`;
+    <div id="lbAcc">${accHtml()}</div>
+    <p class="lb-note lb-rc">sıralama kötüye kullanıma karşı reCAPTCHA ile korunuyor; Google'ın <a href="https://policies.google.com/privacy?hl=tr" target="_blank" rel="noopener">gizlilik politikası</a> ve <a href="https://policies.google.com/terms?hl=tr" target="_blank" rel="noopener">hizmet şartları</a> geçerli.</p>`;
   el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
   bindAcc();
-  fillList().catch(() => { const l = $('#lbList'); if (l) l.innerHTML = `<li class="lb-empty">sıralama yüklenemedi. bağlantını kontrol et.</li>`; });
+  fillList().catch(e => { console.warn('[kn-lb] liste yüklenemedi', e); const l = $('#lbList'); if (l) l.innerHTML = `<li class="lb-empty">sıralama yüklenemedi. bağlantını kontrol et.</li>`; });
 }
 
 async function fillList() {
@@ -142,8 +158,11 @@ async function fillList() {
   let h = top.map((r, i) => row(rk[i], r, t, r.uid === mine)).join('');
   if (!rows.length) h = `<li class="lb-empty">${t === 'gun' ? 'bugün henüz kimse çözmedi. ilk sen ol.' : 'henüz kimse yok.'}</li>`;
   if (mine && !top.some(r => r.uid === mine)) {
-    if (t === 'gun') { const i = rows.findIndex(r => r.uid === mine); if (i >= 0) h += `<li class="lb-gap" aria-hidden="true">…</li>` + row(rk[i], rows[i], t, true); }
-    else { const n = await myOverallRank(); if (n) h += `<li class="lb-gap" aria-hidden="true">…</li>` + row(n, { uid: user.uid, name: me.name, total: me.total, solves: me.solves, time: me.time }, t, true); }
+    if (t === 'gun') {
+      const s = await fb.getDoc(fb.doc(fb.db, 'solves', mine + '_d' + dKey(new Date())));
+      if (s.exists() && s.data().day) h += `<li class="lb-gap" aria-hidden="true">…</li>` + row('50+', s.data(), t, true);
+    }
+    else if (me.total) h += `<li class="lb-gap" aria-hidden="true">…</li>` + row('50+', { uid: user.uid, name: me.name, total: me.total, solves: me.solves, time: me.time }, t, true);
   }
   l.innerHTML = h;
 }
@@ -226,24 +245,47 @@ function bindAcc() {
   });
   on('#lbDel', 'onclick', delAccount);
 }
-async function delAccount() {
-  if (!confirm('hesabın, adın ve sıralamadaki bütün puanların silinecek. bu tarayıcıdaki ilerlemen kalır. emin misin?')) return;
+// Firebase hesabı silmeden önce yakın zamanda giriş ister. önce kimliği tazele, sonra her şeyi birlikte sil:
+// yarım kalırsa ne puanlar ne giriş kaydı geride kalsın.
+async function fresh() {
+  if (Date.now() - Date.parse(user.metadata.lastSignInTime || 0) < 4 * 60e3) return true;
+  if (user.providerData.some(p => p.providerId === 'google.com')) { await fb.reauthenticateWithPopup(user, new fb.GoogleAuthProvider()); return true; }
+  // e-posta bağlantısıyla girenler: yeni bağlantı gönder, dönünce silme kendiliğinden tamamlanır
+  await fb.sendSignInLinkToEmail(fb.auth, user.email, { url: location.origin + location.pathname + '#siralama', handleCodeInApp: true });
+  localStorage.setItem(MAIL_KEY, user.email); localStorage.setItem(DEL_KEY, JSON.stringify({ uid: user.uid, t: Date.now() }));
+  await fb.signOut(fb.auth);
+  toast('güvenlik için e-postana bir bağlantı gönderdik. bağlantıyı açınca hesabın silinecek.');
+  return false;
+}
+async function delAccount(confirmed) {
+  if (!confirmed && !confirm('hesabın, adın, e-posta kaydın ve sıralamadaki bütün puanların silinecek. bu tarayıcıdaki ilerlemen kalır. emin misin?')) return;
   try {
-    const sol = await fb.getDocs(fb.query(fb.collection(fb.db, 'solves'), fb.where('uid', '==', user.uid)));
+    if (!(await fresh())) return;
+    // çözümler 50'şer okunur (kural sınırı), hepsi hesapla birlikte tek seferde silinir
+    const refs = []; let last = null;
+    for (;;) {
+      const q = fb.query(fb.collection(fb.db, 'solves'), fb.where('uid', '==', user.uid), fb.orderBy(fb.documentId()), ...(last ? [fb.startAfter(last)] : []), fb.limit(50));
+      const page = await fb.getDocs(q); page.docs.forEach(d => refs.push(d.ref));
+      if (page.size < 50) break; last = page.docs[page.size - 1];
+    }
     const b = fb.writeBatch(fb.db);
-    sol.docs.forEach(d => b.delete(d.ref));
+    refs.forEach(r => b.delete(r));
     b.delete(fb.doc(fb.db, 'names', me.name));
     b.delete(fb.doc(fb.db, 'private', user.uid));
     b.delete(fb.doc(fb.db, 'users', user.uid));
     await b.commit();
     localStorage.removeItem(upKey());
-    await fb.deleteUser(user).catch(() => fb.signOut(fb.auth));
+    await fb.deleteUser(user);
+    localStorage.removeItem(ON_KEY);
     toast('hesabın silindi.');
-  } catch (e) { toast('silinemedi. çıkış yapıp yeniden girince tekrar dene.'); }
+  } catch (e) {
+    console.warn('[kn-lb] hesap silinemedi', e);
+    toast(e && e.code === 'auth/popup-closed-by-user' ? 'silme iptal edildi.' : 'silinemedi. çıkış yapıp yeniden girince tekrar dene.');
+  }
 }
 // kısa bir kaba söz süzgeci (ad içinde geçiyorsa reddedilir)
 const BAD = ['amk', 'aq', 'orospu', 'piç', 'pic', 'sik', 'yarak', 'yarrak', 'amcık', 'amcik', 'göt', 'got', 'ibne', 'kahpe', 'pezevenk', 'gavat', 'fuck', 'shit', 'admin', 'korenokta', 'kornokta'];
 const bad = n => { const s = n.replace(/[._0-9]/g, ''); return BAD.some(w => w.length <= 4 ? s === w : s.includes(w)); };
 
 addEventListener('hashchange', () => setTimeout(render));
-boot().catch(() => { fb = null; const el = $('#rankBody'); if (el) el.innerHTML = `<p class="lb-note">sıralama şu an yüklenemedi.</p>`; });
+if (needed()) boot();

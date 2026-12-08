@@ -4,18 +4,31 @@ rules_version = '2';
 // toplam yalnızca bir çözüm kaydıyla birlikte ve tam o kadar artar, günün vakası yalnızca kendi gününde.
 service cloud.firestore {
   match /databases/{db}/documents {
-    function signed() { return request.auth != null; }
+    // yalnızca e-postası doğrulanmış hesaplar (Google ve e-posta bağlantısı). şifreyle açılan doğrulanmamış hesaplar yazamaz.
+    function signed() { return request.auth != null && request.auth.token.email_verified == true; }
+    // toplu okuma en fazla 50 kayıt: tek istekle bütün koleksiyonu okuyup kotayı bitirmek mümkün olmasın
+    function smallList() { return request.query.limit != null && request.query.limit <= 50; }
     function uref(uid) { return /databases/$(db)/documents/users/$(uid); }
     function sref(uid, c) { return /databases/$(db)/documents/solves/$(uid + '_' + c); }
     function validName(n) { return n is string && n.matches('^[a-z0-9çğıöşü_.]{3,16}$'); }
+    function dayOf(d) { return timestamp.date(int(d[0:4]), int(d[5:7]), int(d[8:10])); }
     // gün dizesi (YYYY-MM-DD) istek saatine yakın mı: her saat dilimini kapsayacak pay
     function nearToday(d) {
-      let t = timestamp.date(int(d[0:4]), int(d[5:7]), int(d[8:10]));
+      let t = dayOf(d);
       return request.time > t - duration.value(14, 'h') && request.time < t + duration.value(38, 'h');
+    }
+    // geçerli vaka: arşivde 1–300 arası numara ya da günlük vakaların başladığı günden bugüne kadar bir gün.
+    // böylece bir hesabın yazabileceği kayıt sayısı sınırlı kalır (sahte numaralarla kota bitirilemez).
+    function validCase(c) {
+      return c is string && (
+        (c.matches('^[0-9]{1,3}$') && int(c) >= 1 && int(c) <= 300)
+        || (c.matches('^d[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+            && dayOf(c[1:11]) >= timestamp.date(2026, 12, 1)
+            && dayOf(c[1:11]) < request.time + duration.value(38, 'h')));
     }
 
     match /names/{n} {
-      allow read: if true;
+      allow get: if true;
       allow create: if signed() && validName(n)
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
@@ -26,7 +39,8 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if smallList();
       allow create: if signed() && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['name', 'total', 'solves', 'time', 'last', 'at'])
         && validName(request.resource.data.name)
@@ -58,12 +72,12 @@ service cloud.firestore {
     }
 
     match /solves/{id} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if smallList();
       allow create: if signed()
         && request.resource.data.keys().hasOnly(['uid', 'name', 'case', 'score', 'time', 'day', 'at'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.case is string
-        && request.resource.data.case.matches('^([0-9]{1,4}|d[0-9]{4}-[0-9]{2}-[0-9]{2})$')
+        && validCase(request.resource.data.case)
         && id == request.auth.uid + '_' + request.resource.data.case
         && request.resource.data.score is int
         && request.resource.data.score >= 20 && request.resource.data.score <= 350

@@ -150,6 +150,8 @@ h1,h2,h3{text-wrap:balance}
 .lb-chk input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--g)}
 .lb-form .lb-note{width:100%;margin-top:2px;font-size:13px}
 .lb-note a{color:var(--ink);text-underline-offset:3px}
+.lb-rc{margin-top:28px;font-size:12px;color:var(--pencil)}
+.grecaptcha-badge{visibility:hidden}
 .rk{margin:10px 0 0;font-size:14px;color:var(--ink-2)}.rk b{color:var(--ink)}
 .rk button{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
@@ -360,7 +362,7 @@ h1,h2,h3{text-wrap:balance}
 <script src="duvarlar.js?v=2"></script>
 <script src="daily.js?v=23ae0af7"></script>
 <script src="score.js?v=1"></script>
-<script type="module" src="lider.js?v=3"></script>
+<script type="module" src="lider.js?v=6"></script>
 <script>
 (function(){
 'use strict';
@@ -829,12 +831,12 @@ function win(){
 }
 // sonuç ekranındaki sıralama satırı. giriş vaka sırasında tamamlandıysa puanı şimdi gönderir.
 function rankLine(C,lb,sv){
-  const el=$('#sRank'),LB=window.KN_LB;if(!el||!C.daily||!LB||!LB.ready)return;
+  const el=$('#sRank'),LB=window.KN_LB;if(!el||!C.daily||!LB)return;
   const go=h=>{el.innerHTML=h;el.hidden=false;const b=$('#sJoin');if(b)b.onclick=()=>nav('siralama')};
-  if(!lb&&LB.signedIn())lb=LB.solved(sv).catch(()=>null);
+  if(!lb&&LB.ready&&LB.signedIn())lb=LB.solved(sv).catch(()=>null);
   if(!lb){go(`bugün çözenler arasında kaçıncı olduğunu gör: <button type="button" id="sJoin">sıralamaya katıl</button>`);return}
   el.innerHTML='sıran hesaplanıyor…';el.hidden=false;
-  lb.then(r=>{if(!el.isConnected)return;go(r?`bugün çözen ${r.count} kişi arasında <b>${r.rank}.</b> sıradasın.`:`<button type="button" id="sJoin">günün sıralamasına bak</button>`)});
+  lb.then(r=>{if(!el.isConnected)return;go(r&&r.rank?(r.count?`bugün çözen ${r.count} kişi arasında <b>${r.rank}.</b> sıradasın.`:`bugün <b>${r.rank}.</b> sıradasın.`):r?`bugün ilk 50'nin dışındasın. <button type="button" id="sJoin">sıralamaya bak</button>`:`<button type="button" id="sJoin">günün sıralamasına bak</button>`)});
 }
 let sheetDismiss=false;
 function openSheet(h,bind,dismiss){$('#sheet').innerHTML=h;$('#sheetBg').hidden=false;sheetDismiss=!!dismiss;if(bind)bind();const b=$('#sheet').querySelector('button');if(b)b.focus({preventScroll:true})}
