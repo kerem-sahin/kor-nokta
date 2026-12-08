@@ -58,7 +58,7 @@ h1,h2,h3{text-wrap:balance}
 .tbtn:disabled{opacity:.45;box-shadow:none;background:transparent;transform:none;cursor:default}
 .tbtn .c{font-weight:500;color:var(--pencil)}
 .tbtn .c.out{color:var(--red)}
-#skipBtn{width:100%;margin-top:10px;height:44px;align-self:start;flex:none}
+#skipBtn,#polBtn{width:100%;margin-top:10px;height:44px;align-self:start;flex:none}
 .tile .s .skp{color:var(--red)}
 .grow{flex:1}
 
@@ -253,10 +253,10 @@ h1,h2,h3{text-wrap:balance}
   .tile .no{font-size:48px;padding-bottom:26px}
   .tile .t{font-size:15.5px;padding:0 4px}
   .tile .s{padding:3px 4px 0}
-  #vCase{display:grid;grid-template-columns:min(620px,calc(100vh - 150px)) minmax(330px,380px);grid-template-rows:auto auto auto auto 1fr;gap:0 48px;justify-content:center}
-  .stage{grid-column:1;grid-row:1/6}
-  .meta,.coach,.status,.tools,.legend{grid-column:2}
-  .meta{grid-row:1}.coach,.status{grid-row:2}.tools{grid-row:3}.legend{grid-row:4}
+  #vCase{display:grid;grid-template-columns:min(620px,calc(100vh - 150px)) minmax(330px,380px);grid-template-rows:auto auto auto auto auto 1fr;gap:0 48px;justify-content:center}
+  .stage{grid-column:1;grid-row:1/7}
+  .meta,.coach,.status,.tools,.stuck,.legend{grid-column:2}
+  .meta{grid-row:1}.coach,.status{grid-row:2}.tools{grid-row:3}.stuck{grid-row:4}.legend{grid-row:5}
   .sheet-bg{place-items:center}
   .sheet{border-radius:20px;max-width:480px}.sheet .grab{display:none}
 }
@@ -354,7 +354,8 @@ h1,h2,h3{text-wrap:balance}
       <button class="tbtn" type="button" id="undoBtn" aria-label="geri al"><svg class="ico"><use href="#i-undo"/></svg></button>
       <button class="tbtn" type="button" id="clearBtn" aria-label="temizle"><svg class="ico"><use href="#i-erase"/></svg></button>
     </div>
-    <button class="btn" type="button" id="skipBtn" hidden>takıldım, vakayı atla</button>
+    <div class="stuck"><button class="btn" type="button" id="polBtn" hidden>polisi yerleştir</button>
+    <button class="btn" type="button" id="skipBtn" hidden>takıldım, vakayı atla</button></div>
     <div class="legend" id="legend"></div>
   </section>
 </div>
@@ -368,7 +369,7 @@ h1,h2,h3{text-wrap:balance}
 <script src="sefler.js?v=1"></script>
 <script src="duvarlar.js?v=2"></script>
 <script src="daily.js?v=23ae0af7"></script>
-<script src="score.js?v=1"></script>
+<script src="score.js?v=2"></script>
 <script type="module" src="lider.js?v=8"></script>
 <script>
 (function(){
@@ -428,6 +429,8 @@ const P={
   sightD:(x,y)=>`<line x1="${x-26}" y1="${y+26}" x2="${x+26}" y2="${y-26}" style="stroke:var(--g);stroke-width:8;stroke-linecap:round;opacity:.55"/>`,
   // duvar: taranmış blok; görüşü keser, üstüne polis konmaz
   wall:(x,y,z=46)=>`<rect x="${x-z}" y="${y-z}" width="${2*z}" height="${2*z}" rx="5" style="fill:var(--paper-2);stroke:var(--pencil);stroke-width:3"/><path d="M${x-z} ${y}L${x} ${y-z}M${x-z} ${y+z}L${x+z} ${y-z}M${x} ${y+z}L${x+z} ${y}" style="stroke:var(--pencil);stroke-width:3;stroke-linecap:round;opacity:.75"/>`,
+  // polis ipucuyla konan (kilitli) polis: ince çerçeve
+  lock:(x,y)=>`<rect x="${x-41}" y="${y-41}" width="82" height="82" rx="11" style="fill:none;stroke:var(--g);stroke-width:2.5"/>`,
   victim:(x,y)=>`<circle cx="${x}" cy="${y}" r="24" style="fill:var(--acc)"/>`,
   sight:(x,y)=>`<line x1="${x-34}" y1="${y}" x2="${x+34}" y2="${y}" style="stroke:var(--g);stroke-width:8;stroke-linecap:round;opacity:.55"/>`,
 };
@@ -463,7 +466,7 @@ function boardSVG(c,o){
     if(k===vKey){pc+=P.victim(x,y);continue}
     if(wKeys.has(k)){pc+=P.wall(x,y);continue}
     if(sIdx.has(k)){const i=sIdx.get(k);pc+=P.sus(x,y,L[i],o.pick===i?'k':(o.inn&&o.inn.has(i)?'i':''),sf);continue}
-    if(o.police&&o.police.has(k)){const pg=(c.chief?P.chief:P.police)(x,y);pc+=o.anim?`<g class="pop">${pg}</g>`:pg;continue}
+    if(o.police&&o.police.has(k)){const pg=(c.chief?P.chief:P.police)(x,y)+(o.lock&&o.lock.has(k)?P.lock(x,y):'');pc+=o.anim?`<g class="pop">${pg}</g>`:pg;continue}
     if(o.cross&&o.cross.has(k))pc+=P.x(x,y);
   }
   h+=`<g class="pc">${pc}</g>`;
@@ -532,13 +535,16 @@ const caseLvl=c=>c.trials>=2?3:(c.trials===1||c.k>=3)?2:1;
     if(!c)continue;
     if(c.intro){if('score' in v){delete v.score;ch=true}continue} // giriş vakaları puansız
     if(Number.isFinite(v.score))continue;
-    v.score=window.KN_SCORE({lvl:caseLvl(c),err:v.err,hints:v.hints,time:v.time});ch=true;
+    v.score=window.KN_SCORE({lvl:caseLvl(c),err:v.err,hints:v.hints,ph:v.ph,time:v.time});ch=true;
   }
   if(ch)save();
 })();
 // ipucu hakkı zorluğa göre: kolay 2, orta 3, zor 4; giriş vakalarında sınır yok (null)
 const hintCap=c=>c.intro?null:[2,2,3,4][caseLvl(c)];
 const hintsLeft=()=>G.cap==null?null:Math.max(0,G.cap-G.hints);
+// polis ipucu: ampul hakkı bitince, vaka başına en fazla 2; çözümdeki polisler satır, sonra sütun sırasıyla
+const PH_MAX=2;
+const solKeys=c=>KN.solve(c).police.map(p=>p[0]*c.N+p[1]).sort((a,b)=>a-b);
 const LVL=['','kolay','orta','zor'];
 const ico=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // ilk vakanın çözümünü adım adım oynayan küçük tahta; dokununca baştan
@@ -642,7 +648,7 @@ function renderHow(){
     <p class="ctrl">her gün herkes için aynı, yeni bir vaka. art arda çözdüğün her gün serini bir büyütür; bir günü kaçırırsan seri sıfırdan başlar.</p>
     <h2 class="head">puan</h2>
     <p class="ctrl">kolay vaka 100, orta 200, zor 300 puandan başlar. her hata 15, her ipucu 20 puan düşürür; ilk 5 dakikada çözersen 50'ye kadar hız puanı gelir. giriş vakaları puansızdır. sıralamada her vaka yalnızca ilk çözümüyle sayılır.</p>
-    <p class="ctrl"><b>oynarken:</b> boş kareye dokun: polis. bir daha: × (burada polis yok). bir daha: sil. şüpheliye dokun: katil, bir daha: masum, bir daha: sil. polis sayısı tamam ve katil seçiliyse <b>kontrol et</b>. ipucu hakkı zorluğa göre: kolayda 2, ortada 3, zorda 4. haklar bitince takıldıysan vakayı atlayıp sonra dönebilirsin.</p>
+    <p class="ctrl"><b>oynarken:</b> boş kareye dokun: polis. bir daha: × (burada polis yok). bir daha: sil. şüpheliye dokun: katil, bir daha: masum, bir daha: sil. polis sayısı tamam ve katil seçiliyse <b>kontrol et</b>. ipucu hakkı zorluğa göre: kolayda 2, ortada 3, zorda 4. haklar bitince bir polisi doğru yerine koydurabilirsin (vaka başına 2, her biri −40 puan) ya da vakayı atlayıp sonra dönebilirsin.</p>
     ${solvedCount()?'':'<div class="acts"><button class="btn ink" type="button" id="howGo">ilk vakayı aç</button></div>'}`;
   if($('#howGo'))$('#howGo').onclick=()=>{store.seenHow=true;save();nav('vaka-1')};
 }
@@ -654,7 +660,9 @@ function elapsed(){return G?G.base+(G.startAt?Math.floor((Date.now()-G.startAt)/
 function openCase(i,dc){
   const c=dc||CASES[i],back=G&&G.on&&!G.done&&G.c.no===c.no;
   const sk=store[c.no]&&!store[c.no].done?store[c.no]:null;
-  if(!back)G={i,c,N:c.N,cap:hintCap(c),police:new Set(),cross:new Set(),inn:new Set(),pick:null,virt:new Set(),err:sk?sk.err:0,hints:sk?sk.hints:0,base:sk?sk.time||0:0,startAt:null,on:false,done:false,flash:null,focus:null,hSig:null,hist:[],tut:false,tutPre:[],tutPreI:0,tutSig:null,tutN:0};
+  if(!back)G={i,c,N:c.N,cap:hintCap(c),police:new Set(),cross:new Set(),inn:new Set(),pick:null,virt:new Set(),err:sk?sk.err:0,hints:sk?sk.hints:0,ph:sk?Math.min(PH_MAX,sk.ph||0):0,lock:new Set(),base:sk?sk.time||0:0,startAt:null,on:false,done:false,flash:null,focus:null,hSig:null,hist:[],tut:false,tutPre:[],tutPreI:0,tutSig:null,tutN:0};
+  // atlanıp dönülen vakada polis ipuçları geri konur (çözümün ilk ph polisi)
+  if(!back&&G.ph){solKeys(c).slice(0,G.ph).forEach(k=>{G.police.add(k);G.lock.add(k)})}
   $('#vCase').hidden=false;
   $('#cK').textContent=`${c.daily?'günün vakası':'vaka '+pad(c.no)} · ${c.N}×${c.N} · ${c.k} ${c.chief?'şef':'polis'}`;$('#cTitle').textContent=c.title;
   $('#legend').hidden=!(c.intro||c.chief||c.W||solvedCount()<5);renderLegend();
@@ -666,7 +674,7 @@ function openCase(i,dc){
   draw(true);updateTools();
 }
 function draw(pre){
-  const s=boardSVG(G.c,{police:G.police,cross:G.cross,pick:G.pick,inn:G.inn,done:G.done,focus:G.focus,flash:G.flash,flashErr:G.flashErr,pre});
+  const s=boardSVG(G.c,{police:G.police,lock:G.lock,cross:G.cross,pick:G.pick,inn:G.inn,done:G.done,focus:G.focus,flash:G.flash,flashErr:G.flashErr,pre});
   const b=$('#board');b.setAttribute('viewBox',s.match(/viewBox="([^"]+)"/)[1]);b.innerHTML=svgInner(s);
 }
 function setStatus(t,k){$('#statusTxt').textContent=t;$('#status').className='status'+(k?' '+k:'')}
@@ -686,6 +694,9 @@ function updateTools(){
   $('#hintC').textContent=left==null?G.hints:left;$('#hintC').classList.toggle('out',left===0);
   $('#hintBtn').setAttribute('aria-label',left==null?`ipucu, ${G.hints} kullanıldı`:`ipucu, ${left} hak kaldı`);
   $('#skipBtn').hidden=!(on&&!G.tut&&left===0);
+  const pb=$('#polBtn'),phLeft=PH_MAX-G.ph;
+  pb.hidden=!(on&&!G.tut&&left===0);
+  if(!pb.hidden){pb.disabled=phLeft<=0||solKeys(G.c).every(k=>G.police.has(k));pb.textContent=`polisi yerleştir · ${phLeft} hak`}
   $('#undoBtn').disabled=!on||!G.hist.length;$('#clearBtn').disabled=!on;
 }
 function guide(){
@@ -713,7 +724,7 @@ $('#startBtn').onclick=()=>{
     openSheet(`<div class="grab"></div><h3>yeni: şef</h3><ul class="rules"><li><svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="14" style="fill:var(--paper-2)"/>${P.sightD(50,50)+P.chief(28,72,17)+P.sus(76,26,'A','',.8)}</svg><span>${CHIEF_RULE}</span></li></ul><p>diğer kurallar aynı: katil dışında herkes görüldü, katili ve kurbanı kimse görmedi, katil kurbanın yanında.</p><div class="acts"><button class="btn ink grow" type="button" id="cOk">anladım</button></div>`,()=>{$('#cOk').onclick=closeSheet},true);}
 };
 const copySet=s=>new Set(s);
-function snap(){G.hist.push({police:copySet(G.police),cross:copySet(G.cross),inn:copySet(G.inn),pick:G.pick});if(G.hist.length>150)G.hist.shift()}
+function snap(){G.hist.push({police:copySet(G.police),cross:copySet(G.cross),inn:copySet(G.inn),pick:G.pick,ph:G.ph});if(G.hist.length>150)G.hist.shift()}
 function changed(){G.flash=null;G.hSig=null}
 $('#board').addEventListener('click',e=>{
   if(!G||!G.on||G.done)return;
@@ -724,6 +735,7 @@ $('#board').addEventListener('click',e=>{
   const k=r*N+c,C=G.c;
   if(C.V[0]===r&&C.V[1]===c){toast('kurban. katil hemen yanında.');return}
   if(C.W&&C.W.some(w=>w[0]===r&&w[1]===c)){toast('duvar. görüş burada kesilir, polis konamaz.');return}
+  if(G.lock.has(k)){toast('bu polis ipucuyla kondu, yerinden oynamaz.');return}
   const si=C.S.findIndex(s=>s[0]===r&&s[1]===c);
   snap();changed();
   if(si>=0){
@@ -751,7 +763,7 @@ $('#hintBtn').onclick=()=>{
   const h=KN.hint(G.c,hintState()),sig=stateSig();
   const lvl=G.hSig===sig?2:1;
   if(lvl===1&&hintsLeft()===0)return;
-  if(lvl===1&&h.kind!=='bitti'){G.hints++;if(hintsLeft()===0)toast('ipucu hakkın bitti. takılırsan vakayı atlayabilirsin.')}
+  if(lvl===1&&h.kind!=='bitti'){G.hints++;if(hintsLeft()===0)toast('ipucu hakkın bitti. takılırsan bir polisi yerine koyabilir ya da vakayı atlayabilirsin.')}
   G.hSig=sig;
   setStatus(lc(lvl===1?h.short:(h.long||h.short)),h.wrong?'warn':'go');
   const keys=[...(h.cells||[]),...(h.sus||[]).map(susKey),...(h.focusSus||[]).map(susKey)];
@@ -763,13 +775,29 @@ $('#skipBtn').onclick=()=>openSheet(`<div class="grab"></div><h3>vaka atlansın 
   $('#skNo').onclick=closeSheet;
   $('#skOk').onclick=()=>{
     const C=G.c,k=C.no,prev=store[k];
-    if(!(prev&&prev.done)){store[k]={done:false,time:elapsed(),err:G.err,hints:G.hints};save()}
+    if(!(prev&&prev.done)){store[k]={done:false,time:elapsed(),err:G.err,hints:G.hints,ph:G.ph};save()}
     stopTimer();const i=G.i;G=null;closeSheet();
     nav(!C.daily&&i+1<CASES.length?'vaka-'+(i+2):'');
   };
 },true);
-$('#undoBtn').onclick=()=>{const s=G.hist.pop();if(!s)return;G.police=s.police;G.cross=s.cross;G.inn=s.inn;G.pick=s.pick;G.virt=new Set();changed();redraw()};
-$('#clearBtn').onclick=()=>{snap();G.police=new Set();G.cross=new Set();G.inn=new Set();G.pick=null;G.virt=new Set();changed();redraw();setStatus('tahta temizlendi. geri almak için ↶ düğmesine bas.')};
+// geri al ve temizle kilitli polislere dokunmaz; ph geri alınmaz (ipucu bir kez görüldü)
+const keepLock=()=>{G.lock.forEach(k=>{G.police.add(k);G.cross.delete(k)})};
+// polisi yerleştir: çözümdeki polislerden tahtada olmayan ilki kilitli konur; yanlış polislere dokunulmaz
+$('#polBtn').onclick=()=>{
+  if(!G||!G.on||G.done||G.tut||hintsLeft()!==0||G.ph>=PH_MAX)return;
+  const k=solKeys(G.c).find(k=>!G.police.has(k));if(k==null)return;
+  openSheet(`<div class="grab"></div><h3>bir polis yerleştirilsin mi?</h3><p>çözümdeki bir polis doğru yerine konur ve yerinden oynamaz. puandan 40 düşer. bu vakada ${PH_MAX-G.ph} hakkın var.</p><div class="acts"><button class="btn ink grow" type="button" id="phOk">polisi yerleştir</button><button class="btn" type="button" id="phNo">vazgeç</button></div>`,()=>{
+    $('#phNo').onclick=closeSheet;
+    $('#phOk').onclick=()=>{
+      closeSheet();if(!G||G.done||G.police.has(k))return;
+      snap();changed();G.ph++;G.police.add(k);G.cross.delete(k);G.lock.add(k);
+      redraw();setFlash([k],false);
+      setStatus(`bir polis yerine kondu: yerinden oynamaz. ${G.police.size}/${G.c.k} polis.`,'go');
+    };
+  },true);
+};
+$('#undoBtn').onclick=()=>{const s=G.hist.pop();if(!s)return;G.police=s.police;keepLock();G.cross=s.cross;G.inn=s.inn;G.pick=s.pick;G.virt=new Set();changed();redraw()};
+$('#clearBtn').onclick=()=>{snap();G.police=new Set();G.cross=new Set();G.inn=new Set();G.pick=null;G.virt=new Set();keepLock();changed();redraw();setStatus('tahta temizlendi. geri almak için ↶ düğmesine bas.')};
 $('#rulesBtn').onclick=()=>openSheet(`<div class="grab"></div><h3>kurallar</h3>${rulesHTML(G&&G.c.chief,G&&G.c.W)}<p>polisleri boş karelere yerleştir, katili seç, kontrol et. her vakanın tek çözümü var; tahmin gerekmez.</p><div class="acts"><button class="btn ink grow" type="button" id="rOk">tamam</button></div>`,()=>{$('#rOk').onclick=closeSheet},true);
 
 /* ---------- açıklama satırı ---------- */
@@ -831,9 +859,9 @@ function endTut(){
 function win(){
   if(G.tut){store.seen['t'+G.c.no]=1;endTut()}
   G.done=true;G.focus=null;G.flash=null;G.base=elapsed();G.startAt=null;stopTimer();
-  const C=G.c,t=G.base,prev=store[C.no],kn=L[G.pick],pts=C.intro?null:window.KN_SCORE({lvl:caseLvl(C),err:G.err,hints:G.hints,time:t});
+  const C=G.c,t=G.base,prev=store[C.no],kn=L[G.pick],pts=C.intro?null:window.KN_SCORE({lvl:caseLvl(C),err:G.err,hints:G.hints,ph:G.ph,time:t});
   const best=!(prev&&prev.done)||pts==null||pts>=(prev.score||0);
-  store[C.no]={done:true,time:prev&&prev.done?Math.min(prev.time,t):t,err:best?G.err:prev.err,hints:best?G.hints:prev.hints};
+  store[C.no]={done:true,time:prev&&prev.done?Math.min(prev.time,t):t,err:best?G.err:prev.err,hints:best?G.hints:prev.hints,ph:best?G.ph:(prev.ph||0)};
   if(pts!=null)store[C.no].score=best?pts:prev.score; // giriş vakaları puansız
   save();
   draw();updateTools();
@@ -844,13 +872,13 @@ function win(){
   const today=C.daily===dKey(new Date()),LB=window.KN_LB,sv={key:C.no,score:pts,time:t,daily:today},lb=pts!=null&&LB&&LB.ready&&LB.signedIn()?LB.solved(sv).catch(()=>null):null;
   const share=[`kör nokta · ${C.daily?C.title:'vaka '+pad(C.no)+' «'+C.title+'»'}`,
     `katil bulundu · ${fmt(t)}${pts!=null?' · '+pts+' puan':''}`,
-    `${G.err?G.err+' hata':'ilk denemede'} · ${G.hints?G.hints+' ipucu':'ipucusuz'}${C.intro?'':' · zorluk '+'●'.repeat(caseLvl(C))+'○'.repeat(3-caseLvl(C))}`,
+    `${G.err?G.err+' hata':'ilk denemede'} · ${G.hints?G.hints+' ipucu':'ipucusuz'}${G.ph?' · '+G.ph+' polis ipucu':''}${C.intro?'':' · zorluk '+'●'.repeat(caseLvl(C))+'○'.repeat(3-caseLvl(C))}`,
     ...(sr>1?[`${sr} gün üst üste`]:[]),
     SITE].join('\n');
   setTimeout(()=>{if(!G||!G.done||G.c!==C||$('#vCase').hidden)return;openSheet(`<div class="grab"></div><h3>dosya kapandı.</h3>
     <p>katil ${kn}: onu da kurbanı da hiçbir polis görmedi.</p>
-    <div class="stats num">${pts!=null?`<div><b>${pts}</b>puan</div>`:''}<div><b>${fmt(t)}</b>süre</div><div><b>${G.err}</b>hata</div><div><b>${G.hints}</b>ipucu</div>${C.daily?`<div><b>${sr}</b>gün seri</div>`:''}</div>
-    <p class="ptn">${pts!=null?`bu vakada en fazla ${100*caseLvl(C)+50} puan: her hata −15, her ipucu −20, ilk 5 dakikada çözersen +50'ye kadar.`:'giriş vakası: puan sayılmaz, kuralları öğretir.'}</p>
+    <div class="stats num">${pts!=null?`<div><b>${pts}</b>puan</div>`:''}<div><b>${fmt(t)}</b>süre</div><div><b>${G.err}</b>hata</div><div><b>${G.hints}</b>ipucu</div>${G.ph?`<div><b>${G.ph}</b>polis ipucu</div>`:''}${C.daily?`<div><b>${sr}</b>gün seri</div>`:''}</div>
+    <p class="ptn">${pts!=null?`bu vakada en fazla ${100*caseLvl(C)+50} puan: her hata −15, her ipucu −20, her polis ipucu −40, ilk 5 dakikada çözersen +50'ye kadar.`:'giriş vakası: puan sayılmaz, kuralları öğretir.'}</p>
     <p class="rk" id="sRank" hidden></p>
     <div class="share" id="shareTxt">${share.replace(/</g,'&lt;')}</div>
     <div class="acts">${next?`<button class="btn ink grow" type="button" id="sNext">sonraki vaka</button>`:`<button class="btn ink grow" type="button" id="sHome">${C.daily?'yarın yeni vaka':'bütün dosyalar kapandı'}</button>`}<button class="btn" type="button" id="sCopy"><svg class="ico"><use href="#i-copy"/></svg>kopyala</button></div>
