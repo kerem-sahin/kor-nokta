@@ -101,8 +101,10 @@ h1,h2,h3{text-wrap:balance}
 .tile .s{padding:3px 3px 0;font-size:12px;color:var(--ink-2)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tile .ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:5px}
-.band{margin-top:40px;padding:18px 20px;border-radius:18px;background:var(--paper-2);font-size:14px;color:var(--ink-2)}
+.band{display:block;color:inherit;text-decoration:none;margin-top:40px;padding:18px 20px;border-radius:18px;background:var(--paper-2);font-size:14px;color:var(--ink-2)}
 .band b{color:var(--ink)}
+.band .go{display:inline-block;margin-top:6px;font-weight:600;color:var(--ink)}
+.band:hover .go{text-decoration:underline;text-underline-offset:3px}
 .foot{margin:22px 0 0;font-size:12.5px;color:var(--pencil)}
 .foot a{color:inherit;text-underline-offset:3px}
 
@@ -115,6 +117,7 @@ h1,h2,h3{text-wrap:balance}
 .week{display:grid;grid-template-columns:repeat(7,1fr);margin-top:18px;text-align:center;font-size:12px}
 .week i{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 5px;background:rgba(244,244,244,.18)}
 .week .on i{background:var(--acc)}
+.snote{margin:14px 0 0;font-size:12.5px;color:rgba(244,244,244,.7)}
 .week .now{font-weight:700}.week .now:not(.on) i{box-shadow:inset 0 0 0 2px var(--on-block)}
 .page .head{margin-top:34px}
 .link{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;border-bottom:1px solid var(--line);text-align:left;color:var(--ink);text-decoration:none}
@@ -211,9 +214,12 @@ h1,h2,h3{text-wrap:balance}
 
 /* alt sayfa */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:end center;z-index:20;animation:fade .2s ease}
-.sheet{width:100%;max-width:560px;max-height:calc(100% - 24px);overflow:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:relative;width:100%;max-width:560px;max-height:calc(100% - 24px);overflow:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
 .sheet h3{margin:0;font:700 26px/1.1 var(--sans);letter-spacing:-.03em}
 .sheet p{margin:0;color:var(--ink-2);font-size:14.5px}
+.sheet .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;line-height:1;color:var(--pencil)}
+.sheet .x:hover{color:var(--ink);background:var(--paper-2)}
+.sheet .ptn{font-size:13px;color:var(--pencil)}
 .sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--line);align-self:center;margin:-12px 0 0;flex:none}
 .stats{display:flex;flex-wrap:wrap;gap:14px 28px}
 .stats div{display:flex;flex-direction:column;font-size:12px;color:var(--pencil)}
@@ -222,7 +228,8 @@ h1,h2,h3{text-wrap:balance}
 .acts{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:3px}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-weight:600;font-size:13.5px;z-index:30;width:max-content;max-width:calc(100% - 32px);text-align:center;animation:fade .2s ease}
 
-.stamp{transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,1.4,.4,1) .15s both}
+.stamp{transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.2,1.4,.4,1) .15s both,stampfade .8s ease 2.8s forwards}
+@keyframes stampfade{to{opacity:0}}
 @keyframes stamp{from{opacity:0;transform:rotate(-9deg) scale(1.9)}to{opacity:1;transform:rotate(-9deg) scale(1)}}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 @keyframes fade{from{opacity:0}}
@@ -292,7 +299,7 @@ h1,h2,h3{text-wrap:balance}
     </div>
     <button class="today" type="button" id="todayCard" hidden></button>
     <div id="caseList"></div>
-    <div class="band"><b>kör nokta yakında iPhone'da.</b> günün vakası bildirimle gelsin, ilerlemen cihazların arasında taşınsın.</div>
+    <a class="band" href="https://apps.apple.com/tr/app/id6842653676" target="_blank" rel="noopener"><b>kör nokta iPhone'da.</b> günün vakası her gün bildirimle gelsin. <span class="go">App Store'da aç →</span></a>
     <p class="foot">her vakanın tek bir çözümü var ve tahmin etmeden, yalnızca mantıkla çözülür. · <a href="#hakkinda" id="aboutLink">hakkında</a> · <a href="gizlilik/">gizlilik</a></p>
   </section>
 
@@ -516,13 +523,15 @@ $('#ctaStart').onclick=()=>{const g=half();if(g){nav(g.c.daily?'gun':'vaka-'+(g.
 /* ---------- ana sayfa ---------- */
 // zorluk 1-3: varsayım ("ya şöyleyse") adımı ve polis sayısına göre
 const caseLvl=c=>c.trials>=2?3:(c.trials===1||c.k>=3)?2:1;
-// puan sisteminden önce kapanan dosyalara kayıtlı süre/hata/ipucundan puan yaz (bir kez)
+// puan sisteminden önce kapanan dosyalara (giriş vakaları hariç) kayıtlı süre/hata/ipucundan puan yaz (bir kez)
 (function(){
   let ch=false;
   for(const [k,v] of Object.entries(store)){
-    if(!v||typeof v!=='object'||v.done!==true||Number.isFinite(v.score))continue;
+    if(!v||typeof v!=='object'||v.done!==true)continue;
     const m=/^d(\d{4})-(\d\d)-(\d\d)$/.exec(k),c=m?dayCase(new Date(+m[1],m[2]-1,+m[3])):CASES.find(x=>String(x.no)===k);
     if(!c)continue;
+    if(c.intro){if('score' in v){delete v.score;ch=true}continue} // giriş vakaları puansız
+    if(Number.isFinite(v.score))continue;
     v.score=window.KN_SCORE({lvl:caseLvl(c),err:v.err,hints:v.hints,time:v.time});ch=true;
   }
   if(ch)save();
@@ -584,7 +593,7 @@ function renderMe(){
     w+=`<span class="${on?'on ':''}${b?'':'now'}"><i></i>${ad[d.getDay()]}</span>`;
   }
   if(window.KN_LB)window.KN_LB.render();else lbWait('#meAcc');
-  $('#streakCard').innerHTML=`<div class="big num"><div><b>${streak()}</b>gün seri</div><div><b>${solvedCount()}</b>kapanan dosya</div><div><b>${totalScore()}</b>toplam puan</div></div><div class="week" role="img" aria-label="son yedi günde ${n} günün vakası çözüldü">${w}</div>`;
+  $('#streakCard').innerHTML=`<div class="big num"><div><b>${streak()}</b>gün seri</div><div><b>${solvedCount()}</b>kapanan dosya</div><div><b>${totalScore()}</b>toplam puan</div></div><div class="week" role="img" aria-label="son yedi günde ${n} günün vakası çözüldü">${w}</div><p class="snote">seri: günün vakasını art arda çözdüğün gün sayısı.</p>`;
 }
 $('#todayCard').onclick=()=>nav('gun');
 $('#caseList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)nav('vaka-'+(+b.dataset.i+1))});
@@ -624,6 +633,15 @@ function renderHow(){
     <div class="demo">${boardSVG(d1,{mini:1,police:new Set([key(4,1,1)])})}<div><span class="no">kural 1</span><h3>polis görür</h3><p>polis bulunduğu satır ve sütun boyunca görür. çizgi ilk kişide durur: A görülür, arkasındaki B görülmez. polisler de görüşü keser.</p></div></div>
     <div class="demo">${boardSVG(d2,{mini:1,police:new Set([key(4,0,0)]),pick:0})}<div><span class="no">kural 2</span><h3>katil dışında herkes görüldü</h3><p>B ve C'yi polis gördü. A'yı kimse görmedi: katil o.</p></div></div>
     <div class="demo">${boardSVG(d3,{mini:1,police:new Set([key(5,0,0)]),pick:0})}<div><span class="no">kural 3</span><h3>katil kurbanın yanında</h3><p>katili de kurbanı da hiçbir polis görmedi. katil kurbanın hemen yanındadır, çapraz dahil.</p></div></div>
+    <h2 class="head">ek kurallar</h2>
+    <ul class="rules">
+      <li><svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="14" style="fill:var(--paper-2)"/>${P.sightD(50,50)+P.chief(28,72,17)+P.sus(76,26,'A','',.8)}</svg><span>${CHIEF_RULE.replace('bu dosyalarda','bazı dosyalarda')}</span></li>
+      <li><svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="14" style="fill:var(--paper-2)"/>${wallPic()}</svg><span>${WALL_RULE.replace('bu dosyalarda','bazı dosyalarda')}</span></li>
+    </ul>
+    <h2 class="head">günün vakası ve seri</h2>
+    <p class="ctrl">her gün herkes için aynı, yeni bir vaka. art arda çözdüğün her gün serini bir büyütür; bir günü kaçırırsan seri sıfırdan başlar.</p>
+    <h2 class="head">puan</h2>
+    <p class="ctrl">kolay vaka 100, orta 200, zor 300 puandan başlar. her hata 15, her ipucu 20 puan düşürür; ilk 5 dakikada çözersen 50'ye kadar hız puanı gelir. giriş vakaları puansızdır. sıralamada her vaka yalnızca ilk çözümüyle sayılır.</p>
     <p class="ctrl"><b>oynarken:</b> boş kareye dokun: polis. bir daha: × (burada polis yok). bir daha: sil. şüpheliye dokun: katil, bir daha: masum, bir daha: sil. polis sayısı tamam ve katil seçiliyse <b>kontrol et</b>. ipucu hakkı zorluğa göre: kolayda 2, ortada 3, zorda 4. haklar bitince takıldıysan vakayı atlayıp sonra dönebilirsin.</p>
     ${solvedCount()?'':'<div class="acts"><button class="btn ink" type="button" id="howGo">ilk vakayı aç</button></div>'}`;
   if($('#howGo'))$('#howGo').onclick=()=>{store.seenHow=true;save();nav('vaka-1')};
@@ -813,29 +831,34 @@ function endTut(){
 function win(){
   if(G.tut){store.seen['t'+G.c.no]=1;endTut()}
   G.done=true;G.focus=null;G.flash=null;G.base=elapsed();G.startAt=null;stopTimer();
-  const C=G.c,t=G.base,prev=store[C.no],kn=L[G.pick],pts=window.KN_SCORE({lvl:caseLvl(C),err:G.err,hints:G.hints,time:t});
-  const best=!(prev&&prev.done)||pts>=(prev.score||0);
-  store[C.no]={done:true,time:prev&&prev.done?Math.min(prev.time,t):t,err:best?G.err:prev.err,hints:best?G.hints:prev.hints,score:best?pts:prev.score};save();
+  const C=G.c,t=G.base,prev=store[C.no],kn=L[G.pick],pts=C.intro?null:window.KN_SCORE({lvl:caseLvl(C),err:G.err,hints:G.hints,time:t});
+  const best=!(prev&&prev.done)||pts==null||pts>=(prev.score||0);
+  store[C.no]={done:true,time:prev&&prev.done?Math.min(prev.time,t):t,err:best?G.err:prev.err,hints:best?G.hints:prev.hints};
+  if(pts!=null)store[C.no].score=best?pts:prev.score; // giriş vakaları puansız
+  save();
   draw();updateTools();
   $('#sTime').textContent=fmt(t);
   setStatus(`dosya kapandı. katil ${kn}: onu da kurbanı da hiçbir polis görmedi.`,'go');
   const next=C.daily?null:CASES[G.i+1],sr=C.daily?streak():0;
   // sıralama: girişliyse puanı gönder (her vaka sunucuda yalnızca ilk çözümde sayılır)
-  const today=C.daily===dKey(new Date()),LB=window.KN_LB,sv={key:C.no,score:pts,time:t,daily:today},lb=LB&&LB.ready&&LB.signedIn()?LB.solved(sv).catch(()=>null):null;
+  const today=C.daily===dKey(new Date()),LB=window.KN_LB,sv={key:C.no,score:pts,time:t,daily:today},lb=pts!=null&&LB&&LB.ready&&LB.signedIn()?LB.solved(sv).catch(()=>null):null;
   const share=[`kör nokta · ${C.daily?C.title:'vaka '+pad(C.no)+' «'+C.title+'»'}`,
-    `katil bulundu · ${fmt(t)} · ${pts} puan`,
+    `katil bulundu · ${fmt(t)}${pts!=null?' · '+pts+' puan':''}`,
     `${G.err?G.err+' hata':'ilk denemede'} · ${G.hints?G.hints+' ipucu':'ipucusuz'}${C.intro?'':' · zorluk '+'●'.repeat(caseLvl(C))+'○'.repeat(3-caseLvl(C))}`,
     ...(sr>1?[`${sr} gün üst üste`]:[]),
     SITE].join('\n');
   setTimeout(()=>{if(!G||!G.done||G.c!==C||$('#vCase').hidden)return;openSheet(`<div class="grab"></div><h3>dosya kapandı.</h3>
     <p>katil ${kn}: onu da kurbanı da hiçbir polis görmedi.</p>
-    <div class="stats num"><div><b>${pts}</b>puan</div><div><b>${fmt(t)}</b>süre</div><div><b>${G.err}</b>hata</div><div><b>${G.hints}</b>ipucu</div>${C.daily?`<div><b>${sr}</b>gün seri</div>`:''}</div>
+    <div class="stats num">${pts!=null?`<div><b>${pts}</b>puan</div>`:''}<div><b>${fmt(t)}</b>süre</div><div><b>${G.err}</b>hata</div><div><b>${G.hints}</b>ipucu</div>${C.daily?`<div><b>${sr}</b>gün seri</div>`:''}</div>
+    <p class="ptn">${pts!=null?`bu vakada en fazla ${100*caseLvl(C)+50} puan: her hata −15, her ipucu −20, ilk 5 dakikada çözersen +50'ye kadar.`:'giriş vakası: puan sayılmaz, kuralları öğretir.'}</p>
     <p class="rk" id="sRank" hidden></p>
     <div class="share" id="shareTxt">${share.replace(/</g,'&lt;')}</div>
-    <div class="acts">${next?`<button class="btn ink grow" type="button" id="sNext">sonraki vaka</button>`:`<button class="btn ink grow" type="button" id="sHome">${C.daily?'yarın yeni vaka':'bütün dosyalar kapandı'}</button>`}<button class="btn" type="button" id="sCopy"><svg class="ico"><use href="#i-copy"/></svg>kopyala</button></div>`,()=>{
+    <div class="acts">${next?`<button class="btn ink grow" type="button" id="sNext">sonraki vaka</button>`:`<button class="btn ink grow" type="button" id="sHome">${C.daily?'yarın yeni vaka':'bütün dosyalar kapandı'}</button>`}<button class="btn" type="button" id="sCopy"><svg class="ico"><use href="#i-copy"/></svg>kopyala</button></div>
+    <button class="x" type="button" id="sClose" aria-label="kapat, tahtaya bak">×</button>`,()=>{
+      $('#sClose').onclick=closeSheet;
       $('#sCopy').onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>toast('kopyalandı.'),()=>toast('metni seçip kopyala.'))}catch(e){toast('metni seçip kopyala.')}};
       if(next)$('#sNext').onclick=()=>nav('vaka-'+(G.i+2));else $('#sHome').onclick=()=>nav('');
-      rankLine(C,lb,sv);
+      if(pts!=null)rankLine(C,lb,sv);
     },true)},1100);
 }
 // sonuç ekranındaki sıralama satırı. giriş vaka sırasında tamamlandıysa puanı şimdi gönderir.

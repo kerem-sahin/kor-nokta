@@ -30,4 +30,4 @@ polisleri yerleştir, katili bul.
 - `tools/daily.js`, `tools/daily-merge.js`: günlük vaka üretici. `node tools/daily.js 2026-12-03 365` ile üretilir; uzun üretimi parçalara bölüp `daily-merge.js` ile birleştirebilirsin.
 - yerel önizleme: klasörde `python3 -m http.server 8770`, sonra http://localhost:8770 (sıralama yalnızca bu adreste ve canlı sitede çalışır)
 
-iOS sürümü App Store incelemesinde.
+iPhone sürümü App Store'da: https://apps.apple.com/tr/app/id6842653676
